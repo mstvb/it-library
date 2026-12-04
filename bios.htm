@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BIOS & UEFI - Studienblatt</title>
+
+<meta name="category" content="Gerätetechnik">
+<meta name="difficulty" content="Grundlagen">
+<meta name="keywords"
+content="BIOS, UEFI, CMOS, POST, Secure Boot, GPT, MBR">
+
+<link rel="stylesheet" href="accessibility.css">
+
+<style>
+
+body{
+    font-family:Segoe UI, Arial, sans-serif;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+
+    background:var(--bg,#f5f7fa);
+    color:var(--text,#2c3e50);
+
+    line-height:1.7;
+}
+
+header,
+section{
+    background:var(--surface,#ffffff);
+
+    padding:20px;
+
+    border-radius:12px;
+
+    margin-bottom:20px;
+
+    box-shadow:var(
+        --surface-shadow,
+        0 2px 10px rgba(0,0,0,.08)
+    );
+}
+
+.navigation{
+    margin-bottom:20px;
+}
+
+.navigation a{
+
+    display:inline-block;
+
+    margin-right:5px;
+    margin-bottom:5px;
+
+    padding:10px 15px;
+
+    border-radius:8px;
+
+    text-decoration:none;
+
+    background:var(
+        --accent,
+        #2980b9
+    );
+
+    color:var(
+        --accent-text,
+        #ffffff
+    );
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,
+td{
+
+    border:1px solid
+    var(--border,#dcdcdc);
+
+    padding:10px;
+}
+
+th{
+
+    background:var(
+        --surface-alt,
+        #f3f3f3
+    );
+}
+
+pre{
+
+    background:var(
+        --code-bg,
+        #1e1e1e
+    );
+
+    color:var(
+        --code-text,
+        #ffffff
+    );
+
+    padding:15px;
+
+    border-radius:8px;
+
+    overflow:auto;
+}
+
+.note{
+
+    background:var(
+        --note-bg,
+        #fff8dc
+    );
+
+    border-left:5px solid
+    var(
+        --note-border,
+        #ffc107
+    );
+
+    padding:12px;
+}
+
+.success{
+
+    background:var(
+        --success-bg,
+        #e8f9e8
+    );
+
+    border-left:5px solid
+    var(
+        --success-border,
+        #28a745
+    );
+
+    padding:12px;
+}
+
+.warning{
+
+    background:var(
+        --warning-bg,
+        #ffeaea
+    );
+
+    border-left:5px solid
+    var(
+        --warning-border,
+        #dc3545
+    );
+
+    padding:12px;
+}
+
+details{
+
+    margin-bottom:10px;
+
+    border:1px solid
+    var(--border,#dcdcdc);
+
+    border-radius:8px;
+
+    padding:10px;
+}
+
+summary{
+
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(280px,1fr));
+
+    gap:15px;
+}
+
+.card{
+
+    padding:15px;
+
+    border-radius:10px;
+
+    background:var(
+        --surface-alt,
+        #f5f5f5
+    );
+}
+
+.skip-link{
+
+    position:absolute;
+    left:-9999px;
+}
+
+.skip-link:focus{
+
+    left:10px;
+    top:10px;
+
+    background:var(
+        --accent,
+        #000
+    );
+
+    color:var(
+        --accent-text,
+        #ffffff
+    );
+
+    padding:10px;
+}
+
+footer{
+
+    margin-top:30px;
+
+    text-align:center;
+
+    color:var(
+        --text-muted,
+        #666666
+    );
+}
+
+@media(max-width:768px){
+
+    .navigation a{
+
+        display:block;
+        margin-bottom:8px;
+    }
+
+    body{
+        padding:10px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="#content" class="skip-link">
+Zum Inhalt springen
+</a>
+
+<header>
+
+<h1>🖥️ BIOS & UEFI</h1>
+
+<p>
+Kategorie:
+<strong>Gerätetechnik</strong>
+</p>
+
+<p>
+Schwierigkeit:
+<strong>Grundlagen</strong>
+</p>
+
+</header>
+
+<nav class="navigation">
+
+<a href="index.htm">🏠 Übersicht</a>
+<a href="#grundlagen">Grundlagen</a>
+<a href="#aufgaben">Aufgaben</a>
+<a href="#boot">Bootvorgang</a>
+<a href="#uefi">BIOS vs UEFI</a>
+<a href="#begriffe">Begriffe</a>
+<a href="#setup">Setup</a>
+<a href="#fallen">Prüfungsfallen</a>
+<a href="#lernkarten">Lernkarten</a>
+<a href="#zusammenfassung">Zusammenfassung</a>
+
+</nav>
+
+<main id="content">
+
+<section id="grundlagen">
+
+<h2>Was ist das BIOS?</h2>
+
+<p>
+
+<strong>
+BIOS = Basic Input Output System
+</strong>
+
+</p>
+
+<p>
+
+Das BIOS ist Firmware und befindet sich
+auf einem Chip des Mainboards.
+
+Es ist die erste Software,
+die nach dem Einschalten des PCs
+gestartet wird.
+
+</p>
+
+<ul>
+
+<li>Im ROM- bzw. Flash-Speicher abgelegt</li>
+
+<li>Bleibt auch ohne Strom erhalten</li>
+
+<li>Stellt grundlegende Hardwarefunktionen bereit</li>
+
+<li>Startet anschließend den Bootvorgang</li>
+
+</ul>
+
+<div class="note">
+
+<strong>Merke:</strong>
+
+Das BIOS bildet die Verbindung
+zwischen Hardware und Betriebssystem.
+
+</div>
+
+</section>
+
+<section id="aufgaben">
+
+<h2>Hauptaufgaben des BIOS</h2>
+
+<table>
+
+<tr>
+<th>Aufgabe</th>
+<th>Beschreibung</th>
+</tr>
+
+<tr>
+<td><strong>POST</strong></td>
+<td>Hardware-Selbsttest beim Start</td>
+</tr>
+
+<tr>
+<td><strong>Bootstrapping</strong></td>
+<td>Bootloader finden und starten</td>
+</tr>
+
+<tr>
+<td><strong>Initialisierung</strong></td>
+<td>CPU, RAM, Chipsatz und Geräte vorbereiten</td>
+</tr>
+
+<tr>
+<td><strong>Konfiguration</strong></td>
+<td>Systemeinstellungen verwalten</td>
+</tr>
+
+<tr>
+<td><strong>Laufzeitdienste</strong></td>
+<td>Basisfunktionen für ältere Systeme</td>
+</tr>
+
+</table>
+
+</section>
+
+<section id="boot">
+
+<h2>Der Bootvorgang</h2>
+
+<pre>Einschalten
+    ↓
+CPU startet BIOS
+    ↓
+POST (Hardwaretest)
+    ↓
+Fehler? → Beep-Codes
+    ↓
+Geräte initialisieren
+    ↓
+Bootmedium suchen
+    ↓
+Bootloader laden
+    ↓
+Betriebssystem starten
+</pre>
+
+<div class="warning">
+
+<strong>Wichtig:</strong>
+
+POST wird immer vor dem
+eigentlichen Bootvorgang ausgeführt.
+
+</div>
+
+</section>
+
+<section id="uefi">
+
+<h2>BIOS vs. UEFI</h2>
+
+<table>
+
+<tr>
+<th>Merkmal</th>
+<th>BIOS</th>
+<th>UEFI</th>
+</tr>
+
+<tr>
+<td>Partitionsschema</td>
+<td>MBR</td>
+<td>GPT</td>
+</tr>
+
+<tr>
+<td>Festplattengröße</td>
+<td>2,2 TB</td>
+<td>> 9,4 ZB</td>
+</tr>
+
+<tr>
+<td>Benutzeroberfläche</td>
+<td>Textbasiert</td>
+<td>Grafisch</td>
+</tr>
+
+<tr>
+<td>Mausbedienung</td>
+<td>Nein</td>
+<td>Ja</td>
+</tr>
+
+<tr>
+<td>Sicherheit</td>
+<td>Keine integrierte Funktion</td>
+<td>Secure Boot</td>
+</tr>
+
+<tr>
+<td>Startgeschwindigkeit</td>
+<td>Langsamer</td>
+<td>Schneller</td>
+</tr>
+
+</table>
+
+<div class="success">
+
+<strong>Merke:</strong>
+
+UEFI ist der moderne Nachfolger
+des klassischen BIOS.
+
+</div>
+
+</section>
+
+<section id="begriffe">
+
+<h2>Wichtige Begriffe</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>CMOS</h3>
+
+<p>
+
+Speichert BIOS-Einstellungen
+mithilfe einer Knopfzelle.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Secure Boot</h3>
+
+<p>
+
+Erlaubt nur signierten,
+vertrauenswürdigen Code.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Bootreihenfolge</h3>
+
+<p>
+
+Legt fest,
+von welchem Medium gestartet wird.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>MBR & GPT</h3>
+
+<p>
+
+Partitionsschemata für Datenträger.
+
+GPT ist moderner und leistungsfähiger.
+
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="setup">
+
+<h2>Typische BIOS- und UEFI-Einstellungen</h2>
+
+<ul>
+
+<li>Boot-Reihenfolge ändern</li>
+
+<li>VT-x / AMD-V aktivieren</li>
+
+<li>Secure Boot aktivieren</li>
+
+<li>TPM konfigurieren</li>
+
+<li>Passwörter setzen</li>
+
+<li>Lüftersteuerung überwachen</li>
+
+<li>Temperaturen kontrollieren</li>
+
+<li>Übertaktung konfigurieren</li>
+
+</ul>
+
+<div class="note">
+
+<strong>Zugriff:</strong>
+
+Häufig über Entf, F2, F10,
+F12 oder Esc beim Start.
+
+</div>
+
+</section>
+
+<section id="fallen">
+
+<h2>Typische Prüfungsfallen</h2>
+
+<ol>
+
+<li>
+BIOS ist Firmware,
+kein Betriebssystem.
+</li>
+
+<li>
+POST wird vor dem Bootvorgang ausgeführt.
+</li>
+
+<li>
+CMOS und BIOS-Chip
+sind unterschiedliche Komponenten.
+</li>
+
+<li>
+MBR unterstützt maximal 2,2 TB.
+</li>
+
+<li>
+UEFI verwendet normalerweise GPT.
+</li>
+
+<li>
+Secure Boot dient der Sicherheit.
+</li>
+
+</ol>
+
+<div class="warning">
+
+MBR und GPT werden besonders häufig
+in Prüfungen verwechselt.
+
+</div>
+
+</section>
+
+<section id="lernkarten">
+
+<h2>🧠 Lernkarten</h2>
+
+<details>
+
+<summary>
+Was bedeutet BIOS?
+</summary>
+
+<p>
+
+Basic Input Output System.
+
+Firmware,
+die vor dem Betriebssystem startet.
+
+</p>
+
+</details>
+
+<details>
+
+<summary>
+Was ist POST?
+</summary>
+
+<p>
+
+Power-On Self Test.
+
+Hardwaretest beim Einschalten.
+
+</p>
+
+</details>
+
+<details>
+
+<summary>
+Was passiert bei leerer CMOS-Batterie?
+</summary>
+
+<p>
+
+Uhrzeit und BIOS-Einstellungen
+gehen verloren.
+
+</p>
+
+</details>
+
+<details>
+
+<summary>
+Was macht Secure Boot?
+</summary>
+
+<p>
+
+Nur digital signierte Software
+darf gestartet werden.
+
+</p>
+
+</details>
+
+<details>
+
+<summary>
+Was ist der wichtigste Unterschied zwischen BIOS und UEFI?
+</summary>
+
+<p>
+
+UEFI unterstützt GPT,
+größere Datenträger,
+grafische Oberflächen
+und Secure Boot.
+
+</p>
+
+</details>
+
+</section>
+
+<section id="zusammenfassung">
+
+<h2>Zusammenfassung</h2>
+
+<ul>
+
+<li>BIOS ist die erste Software nach dem Einschalten.</li>
+
+<li>POST überprüft die Hardware.</li>
+
+<li>UEFI ist der moderne BIOS-Nachfolger.</li>
+
+<li>GPT ersetzt MBR bei modernen Systemen.</li>
+
+<li>CMOS speichert Einstellungen.</li>
+
+<li>Secure Boot schützt vor Schadsoftware beim Start.</li>
+
+</ul>
+
+<div class="success">
+
+<strong>Kernaussage:</strong>
+
+BIOS bzw. UEFI initialisieren
+die Hardware und starten
+das Betriebssystem.
+
+</div>
+
+</section>
+
+</main>
+
+<footer>
+
+<p>
+BIOS & UEFI Studienblatt
+Version 2.0
+</p>
+
+<p>
+Barrierefrei • Responsiv • Interaktiv
+</p>
+
+</footer>
+
+<script src="accessibility.js"></script>
+
+</body>
+</html>

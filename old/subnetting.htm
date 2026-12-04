@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernblatt: Subnetting</title>
+<style>
+  :root {
+    --purple: #6d4aff;
+    --purple-dark: #5030cc;
+    --bg: #f7f6fb;
+    --card: #ffffff;
+    --text: #1f2330;
+    --muted: #6b7080;
+    --accent-bg: #efeaff;
+    --border: #e3e0ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  header {
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    color: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  header h1 { font-size: 2rem; margin-bottom: .3rem; }
+  header p { opacity: .9; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.6rem;
+    margin-bottom: 1.5rem;
+  }
+  h2 {
+    color: var(--purple);
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--accent-bg);
+    padding-bottom: .4rem;
+  }
+  h3 { font-size: 1.05rem; margin: 1rem 0 .5rem; }
+  p { margin-bottom: .8rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: .95rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: .5rem .75rem;
+    text-align: left;
+  }
+  th {
+    background: var(--accent-bg);
+    color: var(--purple-dark);
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #faf9fd; }
+  code, pre {
+    font-family: Consolas, "Courier New", monospace;
+  }
+  code {
+    background: var(--accent-bg);
+    color: var(--purple-dark);
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .9em;
+  }
+  pre {
+    background: #262338;
+    color: #e8e4ff;
+    border-radius: 10px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-size: .92rem;
+    line-height: 1.5;
+  }
+  ul, ol { margin: .5rem 0 1rem 1.4rem; }
+  li { margin-bottom: .4rem; }
+  .tip, .warn {
+    border-left: 4px solid var(--purple);
+    background: var(--accent-bg);
+    border-radius: 0 8px 8px 0;
+    padding: .8rem 1rem;
+    margin: 1rem 0;
+  }
+  .warn {
+    border-left-color: #e8a13c;
+    background: #fdf5e7;
+  }
+  details {
+    background: #faf9fd;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: .8rem 1rem;
+    margin-top: 1rem;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--purple);
+  }
+  details[open] { border-style: solid; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    header { padding: 1.4rem; }
+    header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>📘 Lernblatt: Subnetting</h1>
+  <p>Netzwerktechnik – Grundlagen, Formeln, Tabellen &amp; Übungen</p>
+</header>
+
+<section>
+  <h2>1. Grundbegriffe</h2>
+  <table>
+    <tr><th>Begriff</th><th>Bedeutung</th></tr>
+    <tr><td><strong>IP-Adresse</strong></td><td>32-Bit-Adresse (IPv4), z.&nbsp;B. 192.168.10.5</td></tr>
+    <tr><td><strong>Subnetzmaske</strong></td><td>Gibt an, welcher Teil der IP Netzwerk- und welcher Teil Host-Anteil ist, z.&nbsp;B. 255.255.255.0</td></tr>
+    <tr><td><strong>CIDR</strong></td><td>Kompakte Schreibweise der Maske, z.&nbsp;B. /24 = 255.255.255.0</td></tr>
+    <tr><td><strong>Netzanteil</strong></td><td>Linke Bits der Maske mit 1</td></tr>
+    <tr><td><strong>Hostanteil</strong></td><td>Rechte Bits mit 0 – dort stehen die Geräteadressen</td></tr>
+    <tr><td><strong>Netzadresse</strong></td><td>Erste Adresse im Subnetz (alle Host-Bits = 0)</td></tr>
+    <tr><td><strong>Broadcast-Adresse</strong></td><td>Letzte Adresse im Subnetz (alle Host-Bits = 1)</td></tr>
+    <tr><td><strong>Usable Hosts</strong></td><td>Adressen zwischen Netz- und Broadcast-Adresse</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. Die wichtigsten Formeln</h2>
+<pre>Anzahl Subnetze     = 2^(geliehene Bits)
+Anzahl Hosts gesamt = 2^(Host-Bits)
+Nutzbare Hosts      = 2^(Host-Bits) − 2</pre>
+  <div class="warn">⚠️ <strong>Warum − 2?</strong> Netzadresse und Broadcast-Adresse können nicht an Geräte vergeben werden.</div>
+  <h3>Sprungstellen der Oktette</h3>
+<pre>128 · 192 · 224 · 240 · 248 · 252 · 254 · 255
+(/1)  (/2)  (/3)  (/4)  (/5)  (/6)  (/7)  (/8)</pre>
+  <div class="tip">💡 <strong>Merke:</strong> Netzsprung = 256 − Maskenwert des relevanten Oktetts.</div>
+</section>
+
+<section>
+  <h2>3. CIDR-Tabelle (letztes Oktett)</h2>
+  <table>
+    <tr><th>CIDR</th><th>Maske</th><th>Sprung</th><th>Hosts gesamt</th><th>Nutzbar</th></tr>
+    <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>256</td><td>254</td></tr>
+    <tr><td>/25</td><td>255.255.255.128</td><td>128</td><td>128</td><td>126</td></tr>
+    <tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>64</td><td>62</td></tr>
+    <tr><td>/27</td><td>255.255.255.224</td><td>32</td><td>32</td><td>30</td></tr>
+    <tr><td>/28</td><td>255.255.255.240</td><td>16</td><td>16</td><td>14</td></tr>
+    <tr><td>/29</td><td>255.255.255.248</td><td>8</td><td>8</td><td>6</td></tr>
+    <tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>4</td><td>2</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Rechenweg Schritt für Schritt</h2>
+  <p><strong>Beispiel:</strong> <code>192.168.10.77/28</code> – Welche Netzadresse und Broadcast-Adresse?</p>
+  <ol>
+    <li><strong>Sprung berechnen:</strong> 256 − 240 = <strong>16</strong></li>
+    <li><strong>Subnetz-Grenzen:</strong> 0, 16, 32, 48, <strong>64</strong>, 80 …</li>
+    <li><strong>Netzadresse:</strong> größte Grenze ≤ 77 → <strong>192.168.10.64</strong></li>
+    <li><strong>Broadcast:</strong> nächste Grenze − 1 → 80 − 1 = <strong>192.168.10.79</strong></li>
+    <li><strong>Nutzbarer Bereich:</strong> 192.168.10.65 – 192.168.10.78 (14 Hosts)</li>
+  </ol>
+  <div class="tip">💡 <strong>Eselsbrücke:</strong> „Erst der Sprung, dann die Grenze, dann minus eins."</div>
+</section>
+
+<section>
+  <h2>5. Worked Examples</h2>
+  <div class="grid">
+    <div>
+      <h3>Beispiel A</h3>
+      <p><em>Wie viele Subnetze aus /24 mit /26 machen?</em></p>
+      <ul>
+        <li>Geliehene Bits: 26 − 24 = 2 → <strong>2² = 4 Subnetze</strong></li>
+        <li>Jedes Subnetz: /26 → 64 Adressen, <strong>62 nutzbar</strong></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Beispiel B</h3>
+      <p><em>10.0.0.0/16 in Subnetze mit je min. 500 Hosts teilen</em></p>
+      <ul>
+        <li>Benötigte Host-Bits: 2⁹ = 512 ≥ 500 → <strong>9 Host-Bits</strong></li>
+        <li>Neues Präfix: 32 − 9 = <strong>/23</strong> (Maske 255.255.254.0)</li>
+        <li>Anzahl Subnetze: 2<sup>(23−16)</sup> = <strong>128 Subnetze</strong></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Typische Prüfungsfallen ⚠️</h2>
+  <ol>
+    <li><strong>−2 vergessen:</strong> Bei /30 sind es nur <strong>2</strong> nutzbare Hosts, nicht 4.</li>
+    <li><strong>Sprung ablesen:</strong> Beim Oktett zählen, wo die Maske <strong>nicht</strong> 255 ist!</li>
+    <li><strong>/31 und /32</strong> sind Sonderfälle (Punkt-to-Point / Host-Routen).</li>
+    <li><strong>Netzadresse ≠ erste nutzbare Adresse:</strong> Erste nutzbare = Netzadresse + 1.</li>
+    <li><strong>Präfix hoch = weniger Hosts:</strong> /28 ist kleiner als /24!</li>
+  </ol>
+</section>
+
+<section>
+  <h2>7. Übungsaufgaben</h2>
+  <ol>
+    <li>172.16.5.37/27 → Netz-, Broadcast-Adresse?</li>
+    <li>Wie viele nutzbare Hosts hat ein /29?</li>
+    <li>192.168.1.0/24 soll in 8 gleiche Subnetze geteilt werden – neues Präfix?</li>
+    <li>Welches Subnetz enthält 10.1.200.100 bei Maske 255.255.248.0?</li>
+  </ol>
+  <details>
+    <summary>🗝️ Lösungen anzeigen</summary>
+    <ol>
+      <li>Sprung 32 → Netz: <strong>172.16.5.32</strong>, Broadcast: <strong>172.16.5.63</strong></li>
+      <li>2³ − 2 = <strong>6</strong></li>
+      <li>3 Bits leihen → <strong>/27</strong></li>
+      <li>Sprung im 3. Oktett: 256 − 248 = 8 → Netz: <strong>10.1.200.0/21</strong>, Broadcast: <strong>10.1.207.255</strong></li>
+    </ol>
+  </details>
+</section>
+
+<section>
+  <h2>8. Merkkasten 🧠</h2>
+  <ul>
+    <li>/24 = 254 Hosts · /16 = 65 534 · /8 = 16 777 214</li>
+    <li>Jedes geliehene Bit <strong>verdoppelt</strong> die Subnetze und <strong>halbiert</strong> die Hosts pro Subnetz.</li>
+    <li>Netzadresse: Host-Bits auf 0 · Broadcast: Host-Bits auf 1</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

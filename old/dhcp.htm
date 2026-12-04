@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Lernblatt: DHCP-Server einrichten</title>
+<style>
+  :root {
+    --primary: #8a4a1e;
+    --accent: #c96f1e;
+    --light: #fbf3ec;
+    --border: #ecd9c6;
+    --text: #33261a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 50px;
+    background: #fff;
+    font-size: 14.5px;
+  }
+  header {
+    border-bottom: 4px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+  }
+  h1 { color: var(--primary); font-size: 27px; margin-bottom: 4px; }
+  header .meta { color: #666; font-size: 12.5px; }
+  h2 {
+    color: var(--primary);
+    font-size: 19px;
+    margin: 26px 0 10px 0;
+    padding: 6px 12px;
+    background: var(--light);
+    border-left: 5px solid var(--accent);
+    page-break-after: avoid;
+  }
+  h3 { color: var(--primary); font-size: 15px; margin: 16px 0 6px; page-break-after: avoid; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 22px; }
+  li { margin-bottom: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 13px;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 13px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--light); }
+  .box {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  .box b.titel { color: var(--primary); display: block; margin-bottom: 4px; }
+  .merk {
+    background: #fdf6e3;
+    border-left: 5px solid #d4a017;
+  }
+  .warn {
+    background: #fdeeee;
+    border-left: 5px solid #c0392b;
+  }
+  .schritt {
+    display: flex;
+    align-items: flex-start;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .schritt .nr {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    margin-top: 2px;
+  }
+  .schritt .inhalt { flex: 1; }
+  .schritt b.kopf { color: var(--primary); font-size: 15px; display: block; margin-bottom: 3px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f7ecdf;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  pre {
+    background: #33261a;
+    color: #f3ddc4;
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    page-break-inside: avoid;
+  }
+  footer {
+    margin-top: 34px;
+    padding-top: 10px;
+    border-top: 2px solid var(--border);
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+  }
+  @media print {
+    body { padding: 15mm 18mm; font-size: 12px; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; }
+    .pagebreak { page-break-before: always; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lernblatt: DHCP-Server einrichten</h1>
+  <div class="meta">IT-Systemtechnik · Fachinformatiker/-in Systemintegration · Windows Server / Dynamic Host Configuration Protocol · Stand: Dezember 2026</div>
+</header>
+
+<div class="box">
+  <b class="titel">🎯 Lernziele</b>
+  Nach diesem Lernblatt kannst du: (1) erklären, wie DHCP die IP-Konfiguration automatisiert (DORA-Ablauf), (2) einen DHCP-Server mit Scope, Ausschlüssen, Reservierungen und Optionen einrichten, (3) einen DHCP-Server autorisieren und (4) typische DHCP-Probleme diagnostizieren.
+</div>
+
+<h2>1. Was ist DHCP und warum braucht man es?</h2>
+<p><b>DHCP (Dynamic Host Configuration Protocol)</b> verteilt automatisch Netzwerkkonfigurationen an Clients: IP-Adresse, Subnetzmaske, Standardgateway, DNS-Server und weitere Optionen. Ohne DHCP müsste man jeden Client manuell konfigurieren – mühsam und fehleranfällig (doppelte IPs, Tippfehler, keine Übersicht).</p>
+<p>Der <b>DHCP-Server</b> verwaltet einen Pool von IP-Adressen (<b>Scope</b>) und vergibt sie zeitlich begrenzt an Clients. Die Verbindung läuft über UDP: Client-Seite Port <b>68</b>, Server-Seite Port <b>67</b>.</p>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: was der Client alles bekommt</b>
+  <b>I</b>P-Adresse · <b>S</b>ubnetzmaske · <b>D</b>NS-Server · <b>G</b>ateway – Kurzform: <b>„ISDG"</b> → „<i>Ich Sau Dumm Gewesen wäre ohne DHCP.</i>"
+</div>
+
+<h2>2. Der Lease-Vergabe-Ablauf: DORA</h2>
+<p>Die Adressvergabe zwischen Client und Server folgt immer denselben vier Schritten – der <b>DORA</b>-Ablauf:</p>
+<table>
+  <tr><th>Schritt</th><th> Nachricht</th><th>Erklärung</th></tr>
+  <tr><td><b>D</b>iscover</td><td>Client → Broadcast</td><td>Der Client (ohne IP) ruft im Netzwerk: „Gibt es einen DHCP-Server?" – Broadcast an 255.255.255.255, UDP 68 → 67</td></tr>
+  <tr><td><b>O</b>ffer</td><td>Server → Client</td><td>Der Server bietet eine freie Adresse aus seinem Scope an (inkl. Lease-Dauer und Optionen)</td></tr>
+  <tr><td><b>R</b>equest</td><td>Client → Broadcast</td><td>Der Client bestätigt: „Ja, ich will genau diese Adresse!" – bewusst als Broadcast, damit andere Server ihre Angebote zurückziehen</td></tr>
+  <tr><td><b>A</b>cknowledge</td><td>Server → Client</td><td>Der Server bestätigt die Vergabe, die Lease ist aktiv. Client ist ab jetzt nutzbare konfiguriert</td></tr>
+</table>
+
+<div class="box">
+  <b class="titel">🔄 Lease-Erneuerung (prüfungswichtig!)</b>
+  Die Lease gilt für die eingestellte Dauer (Standard: 8 Tage). Bei <b>50 %</b> der Lease-Dauer versucht der Client erstmals, die Lease beim ursprünglichen Server zu verlängern (Request → Ack). Bei <b>87,5 %</b>广播 er es broadcast-basiert bei jedem DHCP-Server. Läuft die Lease aus, gibt der Client die Adresse auf und startet einen neuen Discover. Bei kurzen Lease-Dauern (z. B. 2 Std.) erzeugt dies mehr Traffic –Guest-WLANs: kurze Leases, feste Arbeitsplätze: lange Leases.
+</div>
+
+<h2>3. Grundbegriffe des DHCP-Servers</h2>
+<table>
+  <tr><th>Begriff</th><th>Erklärung</th></tr>
+  <tr><td><b>Scope (Bereich)</b></td><td>Der IP-Adresspool, aus dem vergeben wird, z. B. <code>192.168.10.100 – 192.168.10.200</code>, inkl. Maske, Lease-Dauer und Optionen. Pro Subnetz ein Scope.</td></tr>
+  <tr><td><b>Ausschlussbereich (Exclusion)</b></td><td>Adressen innerhalb des Scopes, die <b>nie</b> vergeben werden sollen – z. B. für Server mit fester IP</td></tr>
+  <tr><td><b>Reservierung</b></td><td>Eine bestimmte IP wird dauerhaft an eine <b>MAC-Adresse</b> gebunden – Client bekommt beim DHCP immer dieselbe Adresse, bleibt aber flexibel verwaltet</td></tr>
+  <tr><td><b>Options</b></td><td>Zusätzliche Konfigurationsdaten, z. B. 003 Router (Gateway), 006 DNS-Server, 015 DNS-Domänenname, 066/067 für PXE/Deployment</td></tr>
+  <tr><td><b>Autorisierung</b></td><td>Nur in AD-Domänen: Ein DHCP-Server muss in AD <b>autorisiert</b> werden – verhindert rogue DHCP-Server, die Clients falsch konfigurieren</td></tr>
+  <tr><td><b>Superscope / Multicast-Scope</b></td><td>Superscope = Gruppierung mehrerer Scopes (z. B. bei Netzwerkerweiterung); Multicast-Scope für Multicast-Adressen (selten genutzt)</td></tr>
+  <tr><td><b>Lease (Leasedauer)</b></td><td>Zeitraum, für den die Adresse gültig ist; danach läuft die Vergabe ab (Erneuerung siehe oben)</td></tr>
+  <tr><td><b>Relay Agent</b></td><td>Leitet DHCP-Broadcasts über Subnetz-Grenzen weiter (Router blocken Broadcasts!) – kann auf dem Router ( Helper Address) oder auf einem Windows-Server laufen</td></tr>
+</table>
+
+<h2>4. Schritt-für-Schritt: DHCP-Server auf Windows Server einrichten</h2>
+
+<div class="schritt"><div class="nr">1</div><div class="inhalt">
+<b class="kopf">Server vorbereiten</b>
+Statische IP-Adresse konfigurieren (z. B. <code>192.168.10.11</code>), Server umbenennen und ggf. in die Domäne aufnehmen. Der Server darf selbst nicht per DHCP konfiguriert sein!
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div class="inhalt">
+<b class="kopf">Rolle „DHCP-Server" installieren</b>
+Server-Manager → <code>Verwalten → Rollen und Features hinzufügen</code> → Serverrolle <b>DHCP-Server</b> auswählen → Installation abschließen. Per PowerShell:
+<pre>Install-WindowsFeature DHCP -IncludeManagementTools</pre>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div class="inhalt">
+<b class="kopf">Server in AD autorisieren</b>
+Über die Abschluss-Benachrichtigung im Server-Manager (<i>„DHCP-Manager öffnen"</i> → Link <b>„Bereitstellung"</b> bzw. „Server autorisieren") oder im DHCP-Manager per Rechtsklick auf den Server → <b>Autorisieren</b>. Ohne Autorisierung weigert sich der Dienst, Leases zu vergeben (roger-Funktionsschutz).
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div class="inhalt">
+<b class="kopf">Neuen Scope anlegen</b>
+DHCP-Manager (Start → Windows-Verwaltungsinstrumente → DHCP) → Rechtsklick auf <b>IPv4</b> → <b>Neuer Bereich…</b> → Assistent:<br>
+· Bereichsname: z. B. <code>LAN-Clients</code><br>
+· IP-Bereich: Start <code>192.168.10.100</code>, Ende <code>192.168.10.200</code>, Maske <code>255.255.255.0</code><br>
+· Ausschlüsse (optional), z. B. <code>192.168.10.190 – 192.168.10.199</code> für Drucker<br>
+· Lease-Dauer: z. B. 8 Tage (Server-Netz) oder Stunden (Gäste-WLAN)<br>
+· Options konfigurieren: <b>003 Router</b> = <code>192.168.10.1</code>, <b>006 DNS-Server</b> = <code>192.168.10.10</code> (der DC!), 015 Domänenname<br>
+· <b>Scope aktivieren</b> – erst dann vergibt der Server Adressen!
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div class="inhalt">
+<b class="kopf">Reservierungen anlegen (optional)</b>
+Im Scope unter <b>Reservierungen</b> → Rechtsklick → <b>Neue Reservierung…</b>: Name, feste IP (z. B. <code>192.168.10.50</code> für den Netzwerkdrucker) und <b>MAC-Adresse</b> des Geräts eintragen. MAC herausfinden mit <code>getmac</code> oder <code>ipconfig /all</code> am Zielgerät.
+</div></div>
+
+<div class="schritt"><div class="nr">6</div><div class="inhalt">
+<b class="kopf">Client testen</b>
+Am Client: <code>ipconfig /release</code> → <code>ipconfig /renew</code> → danach <code>ipconfig /all</code>: Die Adresse muss aus dem Scope stammen, Gateway und DNS müssen korrekt sein. <b>Warm:</b> Bei Domänenumfeld muss der DNS-Server auf den <b>DC</b> zeigen, nicht auf eine externe Adresse!
+</div></div>
+
+<h2>5. DHCP-Optionen im Detail (prüfungswichtig)</h2>
+<table>
+  <tr><th>Option</th><th>Name</th><th>Typischer Wert</th></tr>
+  <tr><td>003</td><td>Router (Standardgateway)</td><td><code>192.168.10.1</code></td></tr>
+  <tr><td>006</td><td>DNS-Server</td><td><code>192.168.10.10</code> (DC)</td></tr>
+  <tr><td>015</td><td>DNS-Domänenname</td><td><code>ad.firma.de</code></td></tr>
+  <tr><td>044</td><td>WINS-Server</td><td>nur in Legacy-Umgebungen</td></tr>
+  <tr><td>051</td><td>Lease</td><td>(intern gesteuert)</td></tr>
+  <tr><td>066/067</td><td>PXE-Boot-Server / Bootdateiname</td><td>für OS-Deployment (SCCM/WDS)</td></tr>
+</table>
+<p><b>Vererbung der Optionen:</b> Server-Optionen gelten für alle Scopes → Scope-Optionen überschreiben Server-Optionen → Reservierungs-Optionen überschreiben Scope-Optionen. So kann man global sinnvolle Werte setzen und gezielt einzelne Geräte anders konfigurieren.</p>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: Options-Hierarchie</b>
+  <b>Server → Scope → Reservierung</b> – „Je konkreter, desto stärker": die speziellste Ebene gewinnt.
+</div>
+
+<h2>6. DHCP über mehrere Subnetze: Relay Agent</h2>
+<p>DHCP-Discover ist ein <b>Broadcast</b> – und Broadcasts enden am Router. In einem Netz mit mehreren Subnetzen braucht man daher einen Weg, die Anfragen zum zentralen DHCP-Server zu transportieren. Zwei Varianten:</p>
+<ul>
+  <li><b>DHCP Relay Agent am Router:</b> Viele Router/Firewalls unterstützen dies als <i>IP Helper Address</i> oder <i>DHCP Relay</i> – der häufigste Weg in der Praxis.</li>
+  <li><b>Relay auf einem Windows-Server:</b> Rolle „Remotezugriff" mit Routing und RAS → LAN-Routing → IPv4 → DHCP-Relay-Agent installieren und den DHCP-Server als Ziel eintragen.</li>
+</ul>
+<p>Merken: <b>Ein DHCP-Server kann mehrere Scopes betreuen</b> – der Relay Agent sorgt dafür, dass im jeweiligen Subnetz der passende Scope zum Einsatz kommt (der Server erkennt das Subnetz an der Schnittstelle/Gateway-Adresse des Relays).</p>
+
+<h2>7. Failover und Sicherheit</h2>
+<ul>
+  <li><b>DHCP-Failover (seit Windows Server 2012):</b> Zwei DHCP-Server replizieren einen Scope – Modi <b>Hot Standby</b> (einer aktiv, einer bereit) oder <b>Load Balance</b> (beide teilen sich die Last, Standard 50:50). Einrichtung per Rechtsklick auf IPv4 → „Failover konfigurieren".</li>
+  <li><b>Rogue-DHCP-Schutz:</b> In AD-Domänen schützt die Autorisierung; unberechtigte Server werden stillgelegt. Wichtig, weil ein Rogue-DHCP falsche Gateway/DNS-Werte verteilen (→ Man-in-the-Middle-Gefahr).</li>
+  <li><b>Audit-Logging:</b> Der Server protokolliert alle Vergaben unter <code>C:\Windows\System32\dhcp</code> – hilfreich bei Fehlersuche und für Zuordnung MAC ↔ IP.</li>
+</ul>
+
+<h2>8. Troubleshooting – typische Fehler und Lösungen</h2>
+<div class="box warn">
+  <b class="titel">⚠️ Faustregel</b>
+  „169.254.x.x" bedeutet: Der Client hat <b>keinen</b> DHCP-Server erreicht (APIPA-Auto-Konfiguration). Nie als „lösung" akzeptieren – Ursache finden!
+</div>
+<table>
+  <tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr>
+  <tr><td>Client hat 169.254.x.x (APIPA)</td><td>DHCP-Server nicht erreichbar, Scope inaktiv, Server nicht autorisiert</td><td>Serverstatus und Autorisierung prüfen, Scope aktivieren, Kabel/Switch prüfen</td></tr>
+  <tr><td>Client bekommt IP, aber kein Internet</td><td>Option 003 (Gateway) oder 006 (DNS) fehlt/falsch</td><td>Scope-Optionen prüfen, dann Client neu vergeben lassen</td></tr>
+  <tr><td>Adressen aus falschem Subnetz</td><td>Zweiter (Rogue-)DHCP im Netz aktiv</td><td>Autorisierungen prüfen, betroffenes Gerät finden und deaktivieren</td></tr>
+  <tr><td>Reservierung greift nicht</td><td>MAC-Adresse vertippt oder Client war bereits in Lease</td><td>MAC-Adresse prüfen, Client per <code>ipconfig /release</code> + <code>/renew</code> neu starten</td></tr>
+  <tr><td>Scope erschöpft ("percent usage" kritisch)</td><td>Zu wenig Adressen / Zombie-Leases</td><td>Scope vergrößern, Lease-Dauer verkürzen, veraltete Leases löschen</td></tr>
+  <tr><td>Keine Leases im anderen Subnetz</td><td>Relay Agent fehlt/falsch konfiguriert</td><td>IP Helper Address am Router oder Relay-Server einrichten</td></tr>
+</table>
+
+<h2>9. Die wichtigsten Befehle auf einen Blick</h2>
+<pre># Rolle installieren (PoSh)
+Install-WindowsFeature DHCP -IncludeManagementTools
+
+# Scope per PowerShell anlegen
+Add-DhcpServerv4Scope -Name "LAN-Clients" `
+  -StartRange 192.168.10.100 -EndRange 192.168.10.200 `
+  -SubnetMask 255.255.255.0 -LeaseDuration 8.00:00:00
+
+# Optionen setzen
+Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 `
+  -Router 192.168.10.1 -DnsServer 192.168.10.10 `
+  -DnsDomain "ad.firma.de"
+
+# Reservierung anlegen
+Add-DhcpServerv4Reservation -ScopeId 192.168.10.0 `
+  -IPAddress 192.168.10.50 -ClientId "AA-BB-CC-DD-EE-FF"
+
+# Client-Seite: Lease-Test
+ipconfig /release && ipconfig /renew
+ipconfig /all</pre>
+
+<div class="pagebreak"></div>
+<h2>10. Selbsttest</h2>
+<ol>
+  <li>Nenne die vier Schritte der DORA-Abfolge und erkläre jeweils, ob sie Broadcast oder Unicast sind.</li>
+  <li>Was ist der Unterschied zwischen einem Ausschlussbereich und einer Reservierung?</li>
+  <li>Warum muss ein DHCP-Server in einer Domäne autorisiert werden? Was wird dadurch verhindert?</li>
+  <li>Welche DHCP-Optionen braucht der Client mindestens für „Internet und interne Namensauflösung"? (Nummern + Bedeutung)</li>
+  <li>Ein Client zeigt 169.254.178.23. Was steckt dahinter und was tust du zuerst?</li>
+  <li>Wann erneuert der Client seine Lease erstmals und was passiert, wenn die Lease vollständig ausläuft?</li>
+  <li>Warum funktionieren DHCP-Broadcasts nicht über Subnetzgrenzen und wie löst man das Problem?</li>
+  <li>Wie funktioniert die Options-Hierarchie (Server/Scope/Reservierung)? Nenne ein Beispiel, wann man das nutzen würde.</li>
+  <li>Erkläre die zwei Modi des DHCP-Failovers und deren typische Verwendung.</li>
+  <li>Warum darf der DHCP-Server selbst keine Adresse per DHCP beziehen?</li>
+</ol>
+
+<div class="box">
+  <b class="titel">✅ Lösungsskizze (Auswahl)</b>
+  <ol>
+    <li>Discover (Broadcast), Offer (Unicast), Request (Broadcast – damit andere Server zurückziehen), Acknowledge (Unicast).</li>
+    <li>Ausschluss: Adressen werden <b>nie</b> per DHCP vergeben (für Server mit statischer IP). Reservierung: IP wird per <b>DHCP</b> vergeben, aber fest an eine MAC gebunden.</li>
+    <li>Autorisierung verhindert Rogue-DHCP-Server, die Clients falsche Gateway/DNS-Werte unterschieben (Man-in-the-Middle-Gefahr).</li>
+    <li>003 Router (Gateway), 006 DNS-Server, optional 015 Domänenname.</li>
+    <li>APIPA: Der Client hat keinen DHCP-Server erreicht. Zuerst Server-/Netzwerkdiagnose: Kabel, Switch, Serverdienst, Autorisierung, Scope aktiv?</li>
+    <li>Erstmals bei 50 % der Lease-Dauer; läuft die Lease aus, gibt der Client die Adresse auf und startet einen neuen Discover.</li>
+    <li>Router blocken Broadcasts; Lösung: Relay Agent / IP Helper Address am Router, der Anfragen als Unicast zum DHCP-Server weiterleitet.</li>
+    <li>Speziellere Ebene gewinnt: Reservierung > Scope > Server. Beispiel: Globales DNS am Server-Default, aber Drucker-Ressource bekommt über Reservierungs-Optionen andere Werte.</li>
+    <li>Hot Standby (einer aktiv, einer Backup – Branchenstandards mit klaren Rollen) und Load Balance (beide aktiv, Lastaufteilung). Typisch: Load Balance im Hauptstandort, Hot Standby über WAN.</li>
+    <li>Zirkularität: Der Server könnte seine eigene Adresse nicht beziehen, da er selbst nicht laufen kann, bevor sie ihm jemand zuweist – statische IP ist Pflicht.</li>
+  </ol>
+</div>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: Einrichtung in einem Satz</b>
+  <b>S</b>tatische IP → Rolle <b>i</b>nstallieren → <b>A</b>utorisieren → <b>S</b>cope anlegen → Optionen setzen → <b>T</b>esten am Client — kurz: <b>„SIASOT"</b>: <i>„Statisch Installiert, Autorisiert, Scoped, Options, Test."</i>
+</div>
+
+<footer>
+  Lernblatt „DHCP-Server einrichten" · erstellt für Auszubildende IT-Systemtechnik · Zum PDF-Export: Strg+P → „Als PDF speichern"
+</footer>
+
+</body>
+</html>

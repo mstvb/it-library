@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernblatt: BIOS</title>
+<style>
+  :root {
+    --purple: #6d4aff;
+    --purple-dark: #5030cc;
+    --bg: #f7f6fb;
+    --card: #ffffff;
+    --text: #1f2330;
+    --accent-bg: #efeaff;
+    --border: #e3e0ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    color: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  header h1 { font-size: 2rem; margin-bottom: .3rem; }
+  header p { opacity: .9; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.6rem;
+    margin-bottom: 1.5rem;
+  }
+  h2 {
+    color: var(--purple);
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--accent-bg);
+    padding-bottom: .4rem;
+  }
+  h3 { font-size: 1.05rem; margin: 1rem 0 .5rem; }
+  p { margin-bottom: .8rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: .95rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: .5rem .75rem;
+    text-align: left;
+  }
+  th {
+    background: var(--accent-bg);
+    color: var(--purple-dark);
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #faf9fd; }
+  code {
+    background: var(--accent-bg);
+    color: var(--purple-dark);
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: .9em;
+  }
+  pre {
+    background: #262338;
+    color: #e8e4ff;
+    border-radius: 10px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-family: Consolas, monospace;
+    font-size: .92rem;
+    line-height: 1.5;
+  }
+  ul, ol { margin: .5rem 0 1rem 1.4rem; }
+  li { margin-bottom: .4rem; }
+  .tip, .warn {
+    border-left: 4px solid var(--purple);
+    background: var(--accent-bg);
+    border-radius: 0 8px 8px 0;
+    padding: .8rem 1rem;
+    margin: 1rem 0;
+  }
+  .warn {
+    border-left-color: #e8a13c;
+    background: #fdf5e7;
+  }
+  details {
+    background: #faf9fd;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: .8rem 1rem;
+    margin-top: 1rem;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--purple);
+  }
+  details[open] { border-style: solid; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    header { padding: 1.4rem; }
+    header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>🖥️ Lernblatt: BIOS</h1>
+  <p>Hardware &amp; Betriebssysteme – Grundlagen, Abläufe &amp; Unterschiede</p>
+</header>
+
+<section>
+  <h2>1. Was ist das BIOS?</h2>
+  <p><strong>BIOS = Basic Input Output System.</strong> Fest in einem Chip auf dem Mainboard gespeicherte Firmware. Es ist die <strong>erste Software</strong>, die nach dem Einschalten läuft – bevor das Betriebssystem startet.</p>
+  <ul>
+    <li>Wird in einem <strong>ROM-/Flash-Chip</strong> gespeichert (auch bei Stromausfall erhalten)</li>
+    <li>Stellt grundlegende Treiber/Schnittstellen für Hardware bereit</li>
+    <li>Bietet ein Setup-Programm zur Konfiguration des Systems</li>
+  </ul>
+  <div class="tip">💡 <strong>Merke:</strong> BIOS = Bindeglied zwischen Hardware und Betriebssystem.</div>
+</section>
+
+<section>
+  <h2>2. Hauptaufgaben des BIOS</h2>
+  <table>
+    <tr><th>Aufgabe</th><th>Erklärung</th></tr>
+    <tr><td><strong>POST</strong></td><td>Power-On Self Test: Selbsttest von CPU, RAM, Grafik, Laufwerken beim Start</td></tr>
+    <tr><td><strong>Bootstrapping</strong></td><td>Sucht einen bootfähigen Datenträger und lädt dessen Bootsektor/Bootloader</td></tr>
+    <tr><td><strong>Initialisierung</strong></td><td>Aktiviert und konfiguriert Chipsatz, Taktgeber und Basis-Hardware</td></tr>
+    <tr><td><strong>Einstellungen verwalten</strong></td><td>Speichert Konfiguration (Bootreihenfolge, Uhrzeit, Takte) im CMOS-Speicher</td></tr>
+    <tr><td><strong>Laufzeitdienste</strong></td><td>Einfache Ein-/Ausgaberoutinen (Tastatur, Bildschirm) für ältere Systeme</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. Der Startvorgang (Bootvorgang)</h2>
+<pre>Einschalten
+   ↓
+CPU springt zur BIOS-Adresse (Reset-Vektor)
+   ↓
+POST → Fehler? → Piepton / Fehlercode
+   ↓
+Grafikkarte initialisieren („Beep“-Test)
+   ↓
+Geräte erkennen &amp; initialisieren
+   ↓
+Boot-Datenträger laut Bootreihenfolge suchen
+   ↓
+Bootloader laden → Betriebssystem starten</pre>
+  <div class="warn">⚠️ <strong>Piepton-Codes:</strong> Ein einzelner kurzer Ton = System OK. Mehrere oder lange Töne deuten auf Fehler hin (z.&nbsp;B. RAM oder Grafikkarte) – die Bedeutung hängt vom Hersteller ab (AMI, Award, Phoenix).</div>
+</section>
+
+<section>
+  <h2>4. BIOS vs. UEFI</h2>
+  <table>
+    <tr><th>Merkmal</th><th>BIOS (klassisch)</th><th>UEFI</th></tr>
+    <tr><td>Speicherort</td><td>ROM/Flash-Chip</td><td>Flash-Chip mit Dateisystem</td></tr>
+    <tr><td>Max. Festplattengröße</td><td>2,2 TB (MBR)</td><td>&gt; 9,4 ZB (GPT)</td></tr>
+    <tr><td>Partitionsschema</td><td>MBR</td><td>GPT</td></tr>
+    <tr><td>Startmodus</td><td>16-Bit-Modus</td><td>32/64-Bit-Modus</td></tr>
+    <tr><td>Oberfläche</td><td>Text, Tastatur</td><td>Grafisch, oft Maus</td></tr>
+    <tr><td>Sicherheit</td><td>–</td><td><strong>Secure Boot</strong>, Passwort</td></tr>
+    <tr><td>Netzwerk</td><td>–</td><td>Integrierte Netzwerkfunktionen (z.&nbsp;B. PXE-Boot)</td></tr>
+    <tr><td>Bootspeed</td><td>Langsamer</td><td>Schneller (Fast Boot)</td></tr>
+  </table>
+  <div class="tip">💡 <strong>Merke:</strong> UEFI ist der moderne Nachfolger des BIOS – man sagt trotzdem oft „BIOS-Setup“.</div>
+</section>
+
+<section>
+  <h2>5. Wichtige Begriffe</h2>
+  <div class="grid">
+    <div>
+      <h3>CMOS</h3>
+      <p>Kleiner RAM-Speicher mit Batterie-Stromversorgung. Speichert die BIOS-Einstellungen (z.&nbsp;B. Bootreihenfolge, Uhrzeit). Batterie leer → Einstellungen und Uhrzeit gehen verloren.</p>
+    </div>
+    <div>
+      <h3>Secure Boot</h3>
+      <p>UEFI-Funktion: Nur signierter, vertrauenswürdiger Code darf beim Start ausgeführt werden – schützt vor Bootkits/Rootkits.</p>
+    </div>
+    <div>
+      <h3>Bootreihenfolge</h3>
+      <p>Reihenfolge, in der Datenträger (SSD, USB, DVD, Netzwerk) nach einem Bootloader durchsucht werden.</p>
+    </div>
+    <div>
+      <h3>MBR &amp; GPT</h3>
+      <p><strong>MBR:</strong> altes Partitionsschema, max. 4 primäre Partitionen, 2,2 TB.<br><strong>GPT:</strong> modernes Schema, bis 128 Partitionen, gehört zu UEFI.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Typische Setup-Optionen</h2>
+  <ul>
+    <li><strong>Boot-Reihenfolge</strong> ändern (z.&nbsp;B. für Windows-Installation per USB-Stick)</li>
+    <li><strong>Virtuelle Technologie</strong> (VT-x / AMD-V) aktivieren – nötig für Virtualisierung</li>
+    <li><strong>Secure Boot / TPM</strong> aktivieren (Voraussetzung u.&nbsp;a. für Windows 11)</li>
+    <li><strong>Übertaktung:</strong> Taktraten &amp; Spannungen ändern (Vorsicht!)</li>
+    <li><strong>Passwörter:</strong> Setup-Passwort (nur Setup) vs. System-Passwort (nur Start)</li>
+    <li><strong>Fan- &amp; Temperaturwerte</strong> überwachen</li>
+  </ul>
+  <div class="tip">💡 <strong>Zugang:</strong> Beim Start Taste drücken – häufig <code>Entf</code>, <code>F2</code>, <code>F10</code>, <code>F12</code> oder <code>Esc</code> (herstellerabhängig).</div>
+</section>
+
+<section>
+  <h2>7. Typische Prüfungsfallen ⚠️</h2>
+  <ol>
+    <li><strong>BIOS ≠ Betriebssystem:</strong> BIOS ist Firmware, Windows/Linux ist ein Betriebssystem.</li>
+    <li><strong>POST passiert vor dem Booten</strong> – erst Selbsttest, dann Bootloader.</li>
+    <li><strong>CMOS ist RAM, der BIOS-Chip ist ROM/Flash</strong> – zwei verschiedene Dinge.</li>
+    <li><strong>MBR-Limit:</strong> Eine 4-TB-Platte ist mit klassischem BIOS/MBR nicht voll nutzbar → UEFI/GPT nötig.</li>
+    <li><strong>Secure Boot abschalten:</strong> Manchmal nötig für Linux-Distributionen oder alte Hardware.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>8. Übungsaufgaben</h2>
+  <ol>
+    <li>Nenne die vier Hauptaufgaben des BIOS.</li>
+    <li>Was passiert, wenn die CMOS-Batterie leer ist?</li>
+    <li>Nenne drei Unterschiede zwischen BIOS und UEFI.</li>
+    <li>Du willst von einem USB-Stick booten – welche BIOS/UEFI-Einstellung musst du ändern?</li>
+    <li>Was ist Secure Boot und wogegen schützt es?</li>
+  </ol>
+  <details>
+    <summary>🗝️ Lösungen anzeigen</summary>
+    <ol>
+      <li>POST (Selbsttest), Bootstrapping (Bootloader laden), Initialisierung der Hardware, Verwaltung der Einstellungen im CMOS.</li>
+      <li>Die gespeicherten Einstellungen (Bootreihenfolge, Uhrzeit, Konfiguration) gehen verloren und müssen neu eingestellt werden.</li>
+      <li>Z.&nbsp;B.: GPT statt MBR (größere Platten), grafische Oberfläche, Secure Boot, schnellerer Start, 64-Bit-Betrieb.</li>
+      <li>Die <strong>Bootreihenfolge</strong> – USB muss vor der internen Festplatte stehen (ggf. „USB-Boot“ aktivieren).</li>
+      <li>Secure Boot erlaubt nur digital signierte Software beim Start und schützt so vor Malware wie Bootkits, die sich vor das Betriebssystem hängen.</li>
+    </ol>
+  </details>
+</section>
+
+<section>
+  <h2>9. Merkkasten 🧠</h2>
+  <ul>
+    <li>BIOS = <strong>B</strong>asic <strong>I</strong>nput <strong>O</strong>utput <strong>S</strong>ystem – erste Software nach dem Einschalten.</li>
+    <li>POST → beep → booten: Selbsttest kommt immer zuerst.</li>
+    <li>CMOS speichert Einstellungen, BIOS-Chip speichert das Programm.</li>
+    <li>UEFI + GPT = modern · BIOS + MBR = alt (2,2-TB-Grenze).</li>
+    <li>Secure Boot = nur signierter Code darf starten.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

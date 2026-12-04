@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Active Directory – Studienblatt</title>
+
+<meta name="category" content="IT-Labor">
+<meta name="difficulty" content="Grundlagen">
+<meta name="keywords" content="Active Directory, Domäne, Domain Controller, Kerberos, GPO, Windows Server">
+
+<link rel="stylesheet" href="accessibility.css">
+<style>
+
+body{
+    font-family:Segoe UI, Arial, sans-serif;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+
+    background:var(--bg,#f5f7fa);
+    color:var(--text,#2c3e50);
+
+    line-height:1.7;
+}
+
+header{
+    background:var(--surface,#ffffff);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    margin-bottom:20px;
+}
+
+main{
+    display:grid;
+    gap:20px;
+}
+
+section{
+    background:var(--surface,#ffffff);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+h1{
+    margin-top:0;
+}
+
+h2{
+    border-bottom:2px solid var(--border,#dcdcdc);
+    padding-bottom:8px;
+}
+
+h3{
+    margin-top:18px;
+    margin-bottom:6px;
+}
+
+a{
+    color:var(--link,#2980b9);
+}
+
+code{
+    background:var(--surface-alt,#f0f0f0);
+    color:var(--text,#2c3e50);
+
+    padding:2px 5px;
+    border-radius:4px;
+}
+
+pre{
+    background:var(--code-bg,#1e1e1e);
+    color:var(--code-text,#ffffff);
+
+    padding:15px;
+    border-radius:8px;
+    overflow:auto;
+}
+
+.note{
+    background:var(
+        --note-bg,
+        #fff8dc
+    );
+
+    border-left:5px solid
+    var(
+        --note-border,
+        #ffc107
+    );
+
+    padding:10px;
+}
+
+.success{
+    background:var(
+        --success-bg,
+        #e8f9e8
+    );
+
+    border-left:5px solid
+    var(
+        --success-border,
+        #28a745
+    );
+
+    padding:10px;
+}
+
+.warning{
+    background:var(
+        --warning-bg,
+        #ffeaea
+    );
+
+    border-left:5px solid
+    var(
+        --warning-border,
+        #dc3545
+    );
+
+    padding:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,
+td{
+    border:1px solid
+    var(--border,#dcdcdc);
+
+    padding:10px;
+}
+
+th{
+    background:var(
+        --surface-alt,
+        #f3f3f3
+    );
+
+    text-align:left;
+}
+
+tbody tr:nth-child(even) td{
+
+    background:var(
+        --surface-alt,
+        #fafafa
+    );
+}
+
+img{
+    max-width:100%;
+    height:auto;
+    border-radius:10px;
+}
+
+.skip-link{
+    position:absolute;
+    left:-9999px;
+}
+
+.skip-link:focus{
+    left:10px;
+    top:10px;
+
+    background:#000;
+    color:#fff;
+
+    padding:10px;
+    z-index:9999;
+}
+
+.navigation{
+    margin-bottom:20px;
+}
+
+.navigation a{
+
+    display:inline-block;
+
+    padding:10px 15px;
+    margin-right:5px;
+
+    border-radius:8px;
+
+    text-decoration:none;
+
+    background:var(
+        --accent,
+        #2980b9
+    );
+
+    color:var(
+        --accent-text,
+        #ffffff
+    );
+}
+
+.navigation a:hover{
+
+    filter:brightness(
+        0.9
+    );
+}
+
+footer{
+
+    margin-top:30px;
+
+    text-align:center;
+
+    color:var(
+        --text-muted,
+        #666666
+    );
+}
+
+@media print{
+
+    body{
+        background:#ffffff;
+        padding:15mm 18mm;
+    }
+
+    section,
+    header{
+
+        box-shadow:none;
+
+        border:1px solid #ddd;
+
+        page-break-inside:avoid;
+    }
+
+    .navigation,
+    .skip-link{
+
+        display:none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<a href="#content" class="skip-link">
+Zum Inhalt springen
+</a>
+
+<header>
+
+<h1>📚 Active Directory – Studienblatt</h1>
+
+<p>
+Kategorie: <strong>IT-Labor</strong>
+</p>
+
+<p>
+Schwierigkeit: <strong>Grundlagen</strong>
+</p>
+
+<p>
+IT-Systemtechnik · Fachinformatiker/-in Systemintegration · Lernfeld Client-Server-Netzwerke · Stand: Dezember 2026
+</p>
+
+</header>
+
+<nav class="navigation" aria-label="Navigation">
+
+<a href="index.htm">
+🏠 Übersicht
+</a>
+
+<a href="#grundlagen">
+Grundlagen
+</a>
+
+<a href="#struktur">
+Struktur
+</a>
+
+<a href="#authentifizierung">
+Authentifizierung
+</a>
+
+<a href="#ports">
+Ports
+</a>
+
+<a href="#befehle">
+Werkzeuge
+</a>
+
+<a href="#selbsttest">
+Selbsttest
+</a>
+
+<a href="#zusammenfassung">
+Zusammenfassung
+</a>
+
+</nav>
+
+<main id="content">
+
+<section id="grundlagen">
+
+<h2>Grundlagen</h2>
+
+<p>
+
+Das <strong>Active Directory (AD)</strong>
+ist der zentrale <strong>Verzeichnisdienst</strong> von Microsoft
+für Windows-Domänen (seit Windows 2000).
+
+Es speichert alle Objekte des Netzwerks
+(Benutzer, Computer, Gruppen, Drucker)
+und regelt zentral, <strong>wer sich wo anmelden darf
+und worauf zugreifen kann</strong>.
+
+Der Server mit dieser Rolle heißt
+<strong>Domain Controller (DC)</strong>;
+er speichert die Datenbank <code>NTDS.dit</code>.
+
+</p>
+
+<p>
+
+Statt auf jedem PC lokale Benutzer anzulegen,
+wird jeder Benutzer <strong>einmal zentral</strong> angelegt
+und kann sich an jedem PC der Domäne anmelden
+(<strong>Single Sign-On, SSO</strong>).
+
+</p>
+
+<div class="note">
+
+<strong>Merke – Authentifizierung vs. Autorisierung:</strong>
+
+Die <strong>Authentifizierung</strong> prüft „Wer bist du?"
+(Identität, z.&nbsp;B. per Passwort/Kerberos).
+
+Die <strong>Autorisierung</strong> prüft „Was darfst du?"
+(Zugriffsrechte nach der Anmeldung).
+
+</div>
+
+<div class="success">
+
+<strong>Kernfunktionen:</strong>
+
+Zentrale Authentifizierung ·
+zentrale Autorisierung ·
+zentrale Verwaltung per Gruppenrichtlinien ·
+Suche/Durchsuchbarkeit via Index (Globaler Katalog).
+
+</div>
+
+</section>
+
+<section id="struktur">
+
+<h2>Logische Struktur</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Begriff</th>
+<th>Erklärung</th>
+<th>Beispiel / Analogie</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td><strong>Domäne (Domain)</strong></td>
+<td>Grundlegende Verwaltungseinheit, eigener Namensraum, eigene Sicherheitsgrenze.</td>
+<td><code>firma.local</code> – „Firmengelände"</td>
+</tr>
+
+<tr>
+<td><strong>Objekt (Object)</strong></td>
+<td>Jeder Eintrag in der Datenbank mit Attributen (Name, GUID, SID …).</td>
+<td>Benutzer, Computer, Gruppe, Drucker</td>
+</tr>
+
+<tr>
+<td><strong>OU (Organisationseinheit)</strong></td>
+<td>Container zur Gliederung von Objekten; Ort, an dem GPOs gezielt verlinkt werden.</td>
+<td>Abteilungen, Standorte – „Stockwerke"</td>
+</tr>
+
+<tr>
+<td><strong>Tree</strong></td>
+<td>Mehrere Domänen mit gemeinsamem Namensraum.</td>
+<td><code>de.firma.com</code>, <code>fr.firma.com</code></td>
+</tr>
+
+<tr>
+<td><strong>Forest (Gesamtstruktur)</strong></td>
+<td>Oberste Struktur, mehrere Trees; erste Domäne = Forest Root Domain.</td>
+<td>gesamte Unternehmensgruppe</td>
+</tr>
+
+<tr>
+<td><strong>Globaler Katalog (GC)</strong></td>
+<td>Teilindex aller Domänenobjekte für schnelle Suche und Anmeldung übergreifend.</td>
+<td>Firmenweites Register</td>
+</tr>
+
+<tr>
+<td><strong>Schema</strong></td>
+<td>Definiert erlaubte Objekttypen und Attribute.</td>
+<td>„Bauplan" der Datenbank</td>
+</tr>
+
+<tr>
+<td><strong>Site</strong></td>
+<td>Gruppierung nach physischen Standorten zur Optimierung der Replikation.</td>
+<td>Niederlassungen über WAN</td>
+</tr>
+
+<tr>
+<td><strong>Trust (Vertrauensstellung)</strong></td>
+<td>Beziehung zwischen Domänen, damit Nutzer auf Ressourcen der anderen Domäne zugreifen können.</td>
+<td>Kooperationsvertrag zwischen Firmen</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+<section id="authentifizierung">
+
+<h2>Authentifizierung &amp; Protokolle</h2>
+
+<h3>Kerberos (Standard seit Windows 2000)</h3>
+
+<ul>
+
+<li>Ticket-basiertes Authentifizierungsprotokoll,
+ermöglicht <strong>SSO</strong>;
+das Passwort wird nie im Klartext übertragen.</li>
+
+<li>Ablauf: Anmeldung → <strong>TGT</strong> (Ticket Granting Ticket)
+vom DC → Service-Tickets für einzelne Dienste.</li>
+
+<li><strong>SPN (Service Principal Name):</strong>
+eindeutige Kennung eines Dienstes,
+damit Kerberos die Tickets richtig ausstellen kann.</li>
+
+</ul>
+
+<h3>Weitere Protokolle</h3>
+
+<ul>
+
+<li><strong>LDAP:</strong>
+Protokoll zum Auslesen/Abfragen des Verzeichnisses
+(Port 389, verschlüsselt LDAPS 636).</li>
+
+<li><strong>NTLM:</strong>
+Legacy-Verfahren, nur noch Rückfallebene –
+gilt als unsicher und sollte deaktiviert werden, wo möglich.</li>
+
+<li><strong>DNS:</strong>
+Voraussetzung für AD –
+Clients finden den DC über <strong>SRV-Einträge</strong> im DNS.</li>
+
+</ul>
+
+</section>
+
+<section id="ports">
+
+<h2>Ports &amp; Protokolle (prüfungswichtig)</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Port</th>
+<th>Protokoll</th>
+<th>Zweck</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td><code>53</code></td>
+<td>DNS</td>
+<td>Namensauflösung, Finden des DC (SRV-Records)</td>
+</tr>
+
+<tr>
+<td><code>88</code></td>
+<td>Kerberos</td>
+<td>Authentifizierung (TCP/UDP)</td>
+</tr>
+
+<tr>
+<td><code>389</code></td>
+<td>LDAP</td>
+<td>Verzeichnisabfragen (TCP/UDP)</td>
+</tr>
+
+<tr>
+<td><code>636</code></td>
+<td>LDAPS</td>
+<td>Verschlüsselte LDAP-Abfragen (TLS/SSL)</td>
+</tr>
+
+<tr>
+<td><code>445</code></td>
+<td>SMB</td>
+<td>Datei-/Druckerfreigaben</td>
+</tr>
+
+<tr>
+<td><code>135</code></td>
+<td>RPC Endpoint Mapper</td>
+<td>Replikation &amp; Verwaltungsdienste</td>
+</tr>
+
+<tr>
+<td><code>123</code></td>
+<td>NTP</td>
+<td>Zeitsynchronisation (wichtig für Kerberos!)</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+<section id="rechte">
+
+<h2>Rechtevergabe</h2>
+
+<ul>
+
+<li><strong>Sicherheitsgruppe:</strong>
+für Rechtevergabe (Freigaben, GPO-Zielgruppen).</li>
+
+<li><strong>Verteilergruppe:</strong>
+nur für E-Mail-Verteilung (keine Rechte).</li>
+
+<li><strong>AGDLP-Konzept:</strong>
+<strong>A</strong>ccounts → globale <strong>G</strong>ruppen →
+domänenlokale <strong>DL</strong>-Gruppen → <strong>P</strong>ermissions.
+Best Practice für übersichtliche Rechteverwaltung.</li>
+
+<li><strong>Least Privilege:</strong>
+nur minimal notwendige Rechte vergeben.</li>
+
+<li><strong>Delegation of Control:</strong>
+gezielte Teilrechte für eine OU vergeben
+(z.&nbsp;B. Passwort-Reset für Abteilungs-Admin).</li>
+
+</ul>
+
+</section>
+
+<section id="gpo">
+
+<h2>Gruppenrichtlinien (GPO)</h2>
+
+<ul>
+
+<li><strong>GPO (Group Policy Object):</strong>
+Sammlung von Einstellungen/Regeln für Benutzer &amp; Computer
+(z.&nbsp;B. Passwortrichtlinie, Desktop-Einschränkungen, Netzlaufwerke).</li>
+
+<li><strong>Vererbung:</strong>
+GPOs werden von der höchsten Ebene nach unten vererbt in der Reihenfolge:
+Local → Site → Domain → OU
+(letzte/r gültige gewinnt bei Konflikt).</li>
+
+<li><strong>Block Inheritance / Enforced:</strong>
+Vererbung unterbrechen oder erzwingen.</li>
+
+<li><strong>RSoP:</strong>
+zeigt das tatsächlich resultierende Richtlinien-Ergebnis.</li>
+
+<li><strong>Loopback Processing:</strong>
+Computerrichtlinien gelten auch für angemeldete Benutzer
+(z.&nbsp;B. Terminalserver).</li>
+
+</ul>
+
+<div class="note">
+
+<strong>Merke – LSDOU-Reihenfolge:</strong>
+
+<strong>L</strong>ocal → <strong>S</strong>ite →
+<strong>D</strong>omain → <strong>OU</strong> —
+
+Ausnahmen bei Bedarf: enforced GPOs und Block Inheritance.
+
+</div>
+
+</section>
+
+<section id="replikation">
+
+<h2>Replikation &amp; Domänencontroller</h2>
+
+<ul>
+
+<li><strong>Multi-Master-Replikation:</strong>
+alle DCs sind gleichberechtigt,
+Änderungen auf jedem DC möglich,
+automatische Synchronisation.</li>
+
+<li><strong>FSMO-Rollen:</strong>
+fünf Sonderaufgaben, die nur ein DC je Besitz hält
+(Schema Master, Domain Naming Master, PDC Emulator, RID Master, Infrastructure Master).</li>
+
+<li><strong>Tombstone Lifetime:</strong>
+Frist, wie lange gelöschte Objekte als „Grabstein" erhalten bleiben,
+bevor sie endgültig entfernt werden.</li>
+
+<li><strong>Praxis:</strong>
+mindestens <strong>zwei DCs</strong> für Redundanz/Fehlertoleranz.</li>
+
+</ul>
+
+<div class="warning">
+
+Prüfungsrelevant:
+Die FSMO-Rollen, die LSDOU-Reihenfolge
+und die wichtigsten Ports
+werden häufig abgefragt.
+
+</div>
+
+</section>
+
+<section id="befehle">
+
+<h2>Werkzeuge in der Praxis</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Werkzeug</th>
+<th>Einsatz</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td><code>ADAC</code> (Active Directory Administrative Center)</td>
+<td>Moderne grafische AD-Verwaltung</td>
+</tr>
+
+<tr>
+<td><code>RSAT</code></td>
+<td>Remote-Administration von AD vom Arbeitsplatz-PC aus</td>
+</tr>
+
+<tr>
+<td><code>dcdiag</code></td>
+<td>Gesundheitscheck der Domain Controller</td>
+</tr>
+
+<tr>
+<td><code>repadmin /showrepl</code></td>
+<td>Replikationsstatus prüfen</td>
+</tr>
+
+<tr>
+<td><code>gpupdate /force</code>, <code>gpresult /r</code></td>
+<td>Richtlinien aktualisieren bzw. anzeigen, welche gelten</td>
+</tr>
+
+<tr>
+<td><code>nslookup</code></td>
+<td>DNS-Auflösung testen</td>
+</tr>
+
+<tr>
+<td><code>NET USER</code>, <code>DSMOD/DSMOVE</code>, PowerShell (ActiveDirectory-Modul)</td>
+<td>Objekte per Kommandozeile verwalten</td>
+</tr>
+
+</tbody>
+
+</table>
+
+<div class="success">
+
+Die PowerShell-Befehle verwenden das Modul
+<strong>ActiveDirectory</strong>.
+
+</div>
+
+<pre><code>Get-ADUser -Filter *
+
+Get-ADGroup -Filter *
+
+Get-ADComputer -Filter *
+
+Get-ADDomain</code></pre>
+
+</section>
+
+<section id="analogien">
+
+<h2>Analogien zum Verankern</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Fachbegriff</th>
+<th>Alltags-Vergleich</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td>Domäne</td>
+<td>Firmengelände</td>
+</tr>
+
+<tr>
+<td>Domain Controller</td>
+<td>Pförtnerhaus mit Besucherregister</td>
+</tr>
+
+<tr>
+<td>Active Directory</td>
+<td>Das zentrale Besucherregister</td>
+</tr>
+
+<tr>
+<td>Kerberos-Ticket / TGT</td>
+<td>Einlass-Ausweis, der überall gilt</td>
+</tr>
+
+<tr>
+<td>GPO</td>
+<td>Hausordnung, die überall gilt</td>
+</tr>
+
+<tr>
+<td>OU</td>
+<td>Stockwerk / Abteilung</td>
+</tr>
+
+<tr>
+<td>DNS</td>
+<td>Telefonauskunft: Wer hat welche „Nummer" (IP)?</td>
+</tr>
+
+<tr>
+<td>Trust</td>
+<td>Kooperationsvertrag zweier Firmen</td>
+</tr>
+
+<tr>
+<td>Replikation</td>
+<td>Mehrere Pförtner syncen ihre Register laufend</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+<section id="selbsttest">
+
+<h2>Selbsttest – Prüfungsfragen</h2>
+
+<ol>
+
+<li>Was ist der Unterschied zwischen Authentifizierung und Autorisierung?</li>
+
+<li>In welcher Reihenfolge werden GPOs angewendet? (Merkwort!)</li>
+
+<li>Welchen Zweck erfüllen SRV-Einträge im DNS?</li>
+
+<li>Nenne drei FSMO-Rollen und ihren Zweck.</li>
+
+<li>Was ist der Unterschied zwischen Sicherheitsgruppe und Verteilergruppe?</li>
+
+<li>Erkläre das AGDLP-Konzept mit einem Beispiel.</li>
+
+<li>Warum sollte man mindestens zwei Domain Controller betreiben?</li>
+
+<li>Welche Ports nutzt Kerberos, LDAP und LDAPS?</li>
+
+<li>Was passiert bei Multi-Master-Replikation, wenn dieselbe Änderung gleichzeitig auf zwei DCs gemacht wird?</li>
+
+<li>Wofür steht SSO und was ermöglicht es?</li>
+
+</ol>
+
+<div class="success">
+
+<strong>Lösungsskizze (Auswahl):</strong>
+
+<ol>
+
+<li>Authentifizierung prüft die Identität,
+Autorisierung prüft die Berechtigungen danach.</li>
+
+<li><strong>LSDOU</strong>: Local → Site → Domain → OU
+(später angewandte können frühere überschreiben).</li>
+
+<li>Clients finden darüber die Dienstangebote des
+Domain Controllers (z.&nbsp;B. Kerberos, LDAP).</li>
+
+<li>Z.&nbsp;B. Schema Master (Schemaänderungen),
+PDC Emulator (Zeitquelle, Passwortänderungen),
+RID Master (verteilt IDs für Objekte).</li>
+
+<li>Sicherheitsgruppe = Rechte;
+Verteilergruppe = nur E-Mail-Verteilung.</li>
+
+<li>Benutzerkonten (A) kommen in globale Gruppen (G),
+diese in domänenlokale Gruppen (DL),
+die Rechte/Permissions (P) erhalten.</li>
+
+<li>Redundanz/Fehlertoleranz:
+fällt ein DC aus, läuft Anmeldung &amp; Replikation
+über den zweiten weiter.</li>
+
+<li>Kerberos 88 · LDAP 389 · LDAPS 636.</li>
+
+<li>Über USN (Update Sequence Numbers) / Zeitstempel
+wird eine Version als „Gewinner" konsolidiert,
+Endergebnis wird repliziert.</li>
+
+<li>Single Sign-On: einmalige Anmeldung berechtigt zum Zugriff
+auf mehrere freigegebene Dienste,
+ohne erneute Passworteingabe.</li>
+
+</ol>
+
+</div>
+
+</section>
+
+<section id="zusammenfassung">
+
+<h2>Zusammenfassung</h2>
+
+<ul>
+
+<li>Active Directory ist der zentrale Verzeichnisdienst
+und verwaltet alle Objekte der Domäne.</li>
+
+<li>Domain Controller speichern die Datenbank
+(<code>NTDS.dit</code>); mindestens zwei für Redundanz.</li>
+
+<li>Kerberos stellt Tickets für Single Sign-On aus;
+DNS mit SRV-Einträgen führt Clients zum DC.</li>
+
+<li>OUs strukturieren die Verwaltung;
+dort werden GPOs gezielt verlinkt.</li>
+
+<li>Gruppen vereinfachen Berechtigungen
+(AGDLP als Best Practice).</li>
+
+</ul>
+
+</section>
+
+</main>
+
+<footer>
+
+<p>
+Ende des Lernblatts
+</p>
+
+<p>
+Version 1.0 · Quelle: Studienblatt Active Directory (Dezember 2026)
+</p>
+
+</footer>
+
+<script src="accessibility.js"></script>
+
+</body>
+</html>

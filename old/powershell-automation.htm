@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Lernblatt: Eigene PowerShell-Skripte für Automatisierung</title>
+<style>
+  :root {
+    --primary: #4a2a7e;
+    --accent: #7d4ac9;
+    --light: #f2eefa;
+    --border: #ddd0ee;
+    --text: #2a2440;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 50px;
+    background: #fff;
+    font-size: 14.5px;
+  }
+  header {
+    border-bottom: 4px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+  }
+  h1 { color: var(--primary); font-size: 27px; margin-bottom: 4px; }
+  header .meta { color: #666; font-size: 12.5px; }
+  h2 {
+    color: var(--primary);
+    font-size: 19px;
+    margin: 26px 0 10px 0;
+    padding: 6px 12px;
+    background: var(--light);
+    border-left: 5px solid var(--accent);
+    page-break-after: avoid;
+  }
+  h3 { color: var(--primary); font-size: 15px; margin: 16px 0 6px; page-break-after: avoid; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 22px; }
+  li { margin-bottom: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 13px;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 13px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--light); }
+  .box {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  .box b.titel { color: var(--primary); display: block; margin-bottom: 4px; }
+  .merk {
+    background: #fdf6e3;
+    border-left: 5px solid #d4a017;
+  }
+  .warn {
+    background: #fdeeee;
+    border-left: 5px solid #c0392b;
+  }
+  .schritt {
+    display: flex;
+    align-items: flex-start;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .schritt .nr {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    margin-top: 2px;
+  }
+  .schritt .inhalt { flex: 1; }
+  .schritt b.kopf { color: var(--primary); font-size: 15px; display: block; margin-bottom: 3px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #ede7f6;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  pre {
+    background: #2a2440;
+    color: #e4dbf5;
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    page-break-inside: avoid;
+  }
+  footer {
+    margin-top: 34px;
+    padding-top: 10px;
+    border-top: 2px solid var(--border);
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+  }
+  @media print {
+    body { padding: 15mm 18mm; font-size: 12px; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; }
+    .pagebreak { page-break-before: always; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lernblatt: Eigene PowerShell-Skripte für Automatisierung</h1>
+  <div class="meta">IT-Systemtechnik · Fachinformatiker/-in Systemintegration · Windows Shell &amp; Skripting · Stand: Dezember 2026 · Aufbauend auf „PowerShell für IT-Systemtechnik"</div>
+</header>
+
+<div class="box">
+  <b class="titel">🎯 Lernziele</b>
+  Nach diesem Lernblatt kannst du: (1) ein eigenes Skript sauber strukturieren (Header, Parameter, Hauptteil), (2) Skripte flexibel mit Parametern und Funktionen bauen, (3) Fehler robust abfangen und loggen sowie (4) Routineaufgaben automatisiert per Aufgabenplanung ausführen lassen.
+</div>
+
+<h2>1. Warum eigene Skripte? Vom Handgriff zur Automatisierung</h2>
+<p>Alles, was du mehr als zweimal per Hand tippst, ist ein Kandidat für ein Skript: tägliche Checks, Benutzer anlegen, Backups kontrollieren, Logs archivieren. Automatisierung spart <b>Zeit</b>, reduziert <b>Fehler</b> (Mensch vertippt sich, Skript nicht) und macht Abläufe <b>dokumentierbar</b> – der Skriptcode IST die Dokumentation des Ablaufs. In der Ausbildung ist das zudem prüfungsrelevant: Für die Projektarbeit (FHQ der FISI) wird verlangt, dass handlungsorientierte Probleme gelöst werden – Skripte sind dafür ein klassisches Werkzeug.</p>
+<p>Merke: Ein gutes Skript ist nicht das kürzeste, sondern das <b>wartbarste</b> – mit Klartext-Kommentaren, sinnvollen Variablennamen und Fehlerbehandlung. Du schreibst es auch für deinen Kollegen, der in zwei Jahren davor sitzt.</p>
+
+<div class="box merk">
+  <b class="titel">📌 Merksatz: Skriptqualität</b>
+  <b>K</b>ommentierter Kopf → <b>P</b>arameter → <b>F</b>ehlerbehandlung → <b>L</b>ogging → <b>T</b>estlauf mit <code>-WhatIf</code> — Kette: <b>„KPFLT"</b> → „<i>Kräfte, Prüfe Faul, Los, Teste.</i>"
+</div>
+
+<h2>2. Grundgerüst eines professionellen Skripts</h2>
+<p>Jedes Skript folgt demselben Skelett – so kennen sich Nutzer und du selbst sofort aus:</p>
+<pre>&lt;#
+.SYNOPSIS      Kurz: Was macht das Skript?
+.DESCRIPTION   Ausführliche Beschreibung
+.AUTHOR        Max Mustermann / Azubi IT-Systemtechnik
+.VERSION       1.0 (2026-12-03)
+#&gt;
+
+[CmdletBinding(SupportsShouldProcess = $true)]   # erlaubt -WhatIf/-Confirm
+param(
+    [Parameter(Mandatory)]
+    [string]$ServerName,
+
+    [ValidateSet('Info','Warning','Error')]
+    [string]$LogLevel = 'Info'
+)
+
+# ---- Hauptteil ----
+Write-Verbose "Starte Verarbeitung für $ServerName"
+# ... eigene Logik ...
+</pre>
+<table>
+  <tr><th>Baustein</th><th>Was er bewirkt</th></tr>
+  <tr><td><b>Kommentar-Header (.SYNOPSIS …)</b></td><td>Wird von <code>Get-Help .\skript.ps1</code> angezeigt – der Skript-Eigner dokumentiert sich selbst</td></tr>
+  <tr><td><b>[CmdletBinding()]</b></td><td>Macht dein Skript zu einem „echten" Cmdlet: mit <code>-Verbose</code>, <code>-WhatIf</code>, <code>-Confirm</code></td></tr>
+  <tr><td><b>param()-Block</b></td><td>Definiert Parameter, mit denen das Skript aufgerufen wird</td></tr>
+  <tr><td><b>[Parameter(Mandatory)]</b></td><td>Wert muss übergeben werden – PowerShell fragt sonst interaktiv nach</td></tr>
+  <tr><td><b>[ValidateSet(…)]</b></td><td>Beschränkt Eingaben auf erlaubte Werte (verhindert Tippfehler)</td></tr>
+</table>
+
+<h2>3. Schritt-für-Schritt: Erstes Automatisierungs-Skript</h2>
+
+<div class="schritt"><div class="nr">1</div><div class="inhalt">
+<b class="kopf">Aufgabe zerlegen</b>
+Beispiel-Aufgabe: „Täglicher Systemcheck: Festplattenfüllstand und Dienste, Bericht als CSV." Erst in Teilschritte denken: 1) Volume-Daten holen → 2) Dienste prüfen → 3) Bericht schreiben → 4) Logeintrag. <b>Nie alles auf einmal programmieren!</b>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div class="inhalt">
+<b class="kopf">Funktionen schreiben (Wiederverwendbarkeit)</b>
+<pre>function Get-DiskReport {
+    param([string[]]$DriveLetters = @('C:'))
+
+    Get-Volume -DriveLetter ($DriveLetters -replace ':','') |
+        Select-Object DriveLetter,
+            @{n='GesamtGB'; e={[math]::Round($_.Size/1GB,1)}},
+            @{n='FreiGB';   e={[math]::Round($_.Free/1GB,1)}},
+            @{n='Fuell';    e={[math]::Round(($_.Size-$_.Free)/$_.Size*100,1)}}
+}</pre>
+Konvention: Funktionsnamen folgen <b>Verb-Nomen</b> (<code>Get-…</code>, <code>New-…</code>), namentlich im eigenen Modulstil, damit sie kollisionsfrei sind.
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div class="inhalt">
+<b class="kopf">Fehlerbehandlung einbauen (try/catch)</b>
+<pre>try {
+    $report = Get-DiskReport -DriveLetters 'C:','D:'
+    $report | Export-Csv -Path "C:\Reports\Disk_$(Get-Date -Format yyyyMMdd).csv" `
+        -NoTypeInformation -Delimiter ';' -Encoding UTF8
+}
+catch {
+    Write-Warning "Fehler: $($_.Exception.Message)"
+    # Hier: ins Log schreiben, Mail senden, Exit-Code setzen
+    exit 1    # Fehlercode für die Aufgabenplanung
+}
+finally {
+    Write-Verbose "Skript beendet."    # läuft IMMER, egal ob Fehler
+}</pre>
+<b>Merke:</b> <code>try</code> = Versuch, <code>catch</code> = Reaktion auf Fehler, <code>finally</code> = Aufräumen, läuft immer.
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div class="inhalt">
+<b class="kopf">Logging implementieren</b>
+Ein Log jedes Mal erzeugt Nachvollziehbarkeit – im Fehlerfall und als Nachweis, dass der automatisierte Job lief:
+<pre>function Write-Log {
+    param([string]$Message, [string]$Level = 'INFO')
+    $line = "{0} [{1}] {2}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message
+    Add-Content -Path 'C:\Logs\syscheck.log' -Value $line
+}
+
+Write-Log "Systemcheck gestartet"
+Write-Log "Bericht erstellt" -Level 'OK'</pre>
+<b>Achtung:</b> Log-Verzeichnis muss existieren – vorher mit <code>New-Item -ItemType Directory -Force</code> sicherstellen.
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div class="inhalt">
+<b class="kopf">Testen, dann produktiv setzen</b>
+Erst im Testlauf prüfen: <code>.\syscheck.ps1 -ServerName TEST01 -Verbose</code> (wobei <code>-Verbose</code> wegen <code>CmdletBinding</code> die Write-Verbose-Meldungen zeigt). Erst wenn alles sauber durchläuft: in die Aufgabenplanung eintragen.
+</div></div>
+
+<h2>4. Praktische Automatisierungs-Beispiele</h2>
+<h3>Beispiel A: Benutzeranlage aus CSV (Onboarding)</h3>
+<pre># benutzer.csv enthält: Vorname;Nachname;Abteilung
+Import-Csv -Path 'C:\Admin\benutzer.csv' -Delimiter ';' | ForEach-Object {
+    $user = '{0}.{1}' -f $_.Vorname.ToLower(), $_.Nachname.ToLower()
+    Write-Host "Lege an: $user"
+    # New-LocalUser oder (im AD) New-ADUser -SamAccountName $user …
+}</pre>
+<p>Die csv-Quelle macht das Skript universell: gleicher Code, jede Woche andere Personen – typische Automatisierung.</p>
+
+<h3>Beispiel B: Server-Inventur per PS-Remoting (Massenverwaltung)</h3>
+<pre>$servers = Get-Content -Path 'C:\Admin\servers.txt'
+Invoke-Command -ComputerName $servers -ScriptBlock {
+    [PSCustomObject]@{
+        Server  = $env:COMPUTERNAME
+        OS      = (Get-CimInstance Win32_OperatingSystem).Caption
+        RAM_GB  = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,1)
+        Datum   = Get-Date -Format 'yyyy-MM-dd'
+    }
+} | Export-Csv 'C:\Reports\Inventur.csv' -NoTypeInformation -Delimiter ';'</pre>
+
+<h3>Beispiel C: Alte Logdateien automatisch löschen (Housekeeping)</h3>
+<pre>$cutoff = (Get-Date).AddDays(-30)
+Get-ChildItem -Path 'C:\Logs' -Filter '*.log' |
+    Where-Object LastWriteTime -lt $cutoff |
+    Remove-Item -WhatIf        # erst -WhatIf! Entfernen für Produktivbetrieb</pre>
+
+<h2>5. Automatisiert ausführen: Aufgabenplanung (Scheduled Tasks)</h2>
+<p>Ein Skript nützt nur, wenn es läuft – regelmäßig und ohne Eingriff. Dafür sorgt der <b>Aufgabenplaner</b> (<code>taskschd.msc</code>): Aufgabe anlegen → Trigger (täglich 06:00) → Aktion: Programm <code>powershell.exe</code> mit Argument <code>-NoProfile -ExecutionPolicy Bypass -File "C:\Admin\syscheck.ps1"</code>.</p>
+<table>
+  <tr><th>Parameter</th><th>Warum?</th></tr>
+  <tr><td><code>-NoProfile</code></td><td>Überspringt persönliches Profil – Skript startet schneller und ohne Störungen durch Profilskripte</td></tr>
+  <tr><td><code>-ExecutionPolicy Bypass</code></td><td>Nur für diesen einen Aufruf; umgeht Restriktionen, <b>ohne</b> die Systemeinstellung zu ändern</td></tr>
+  <tr><td><code>-File</code></td><td>Pfad zum Skript; innerhalb von „Programm/Skript" sauber quoten</td></tr>
+  <tr><td>„Unabhängig von Benutzeranmeldung ausführen"</td><td>Nötig für Server-Aufgaben; Rechtekonto konfigurieren (z. B. eigener Dienst-Account)</td></tr>
+</table>
+<p>Per PowerShell geht die Registrierung auch in einem Rutsch:</p>
+<pre>$action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
+    -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\Admin\syscheck.ps1'
+$trigger = New-ScheduledTaskTrigger -Daily -At 06:00
+Register-ScheduledTask -TaskName 'Tägl. Systemcheck' `
+    -Action $action -Trigger $trigger -RunLevel Highest</pre>
+
+<div class="box warn">
+  <b class="titel">⚠️ Faustregel für geplante Tasks</b>
+  Ein Task, der „ergibt" leere Logs und keinen Fehler, ist verdächtig. Immer prüfen: Läuft der Task wirklich unter einem Konto mit den nötigen Rechten? Oftmals scheitert ein manuell laufendes Skript in der Planung an fehlenden Rechten oder anderen Pfadeinstellungen.
+</div>
+
+<h2>6. Troubleshooting – typische Fehler und Lösungen</h2>
+<table>
+  <tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr>
+  <tr><td>Skript läuft manuell, aber nicht als Task</td><td>Fehlende Rechte, anderes Arbeitsverzeichnis, Profil-Abhängigkeit</td><td>Task-Konto prüfen, <code>-NoProfile</code> und absolute Pfade verwenden</td></tr>
+  <tr><td><code>"cannot be loaded because running scripts is disabled"</code></td><td>ExecutionPolicy verbietet Skripte</td><td>Scope-friendly setzen oder mit <code>-ExecutionPolicy Bypass</code> starten</td></tr>
+  <tr><td>Variable scheinbar leer, obwohl Befehl liefert</td><td>Ergebnis in Pipeline gefiltert bzw. <code>$_</code> außerhalb des Kontexts genutzt</td><td>Zwischenergebnis in Variable speichern und mit <code>$var | Get-Member</code> prüfen</td></tr>
+  <tr><td><code>"positional parameter cannot be found"</code></td><td>Parameter falsch benannt/Reihenfolge vertauscht</td><td>Parameter explizit benennen: <code>-Path</code>, <code>-Name</code> statt Position</td></tr>
+  <tr><td>Skript bricht bei erstem Fehler ab</td><td>Kein try/catch, <code>$ErrorActionPreference</code> ignorieren</td><td><code>-ErrorAction Stop</code> an kritische Cmdlets hängen, dann catch nutzen</td></tr>
+  <tr><td>Logdatei wächst unendlich / wird gesperrt</td><td>Kein Housekeeping, schreibende Konkurrenz-Prozesse</td><td>Rotation einfrieren: alte Dateien verschieben (siehe Beispiel C), Mutex/Häkchen prüfen</td></tr>
+</table>
+
+<h2>7. Best Practices für Automatisierungsskripte</h2>
+<ul>
+  <li><b>Idempotent bauen:</b> Skript darf mehrfach laufen, ohne Schaden anzurichten – z. B. zuerst prüfen, ob Benutzer/Ordner schon existiert (<code>if (Test-Path …)</code>).</li>
+  <li><b>Least Privilege:</b> Nur die Rechte anfordern, die die Aufgabe braucht; für geplante Tasks eigene Dienst-Konten statt dem Domänen-Admin.</li>
+  <li><b>Exit-Codes nutzen:</b> <code>exit 0</code> = Erfolg, <code>exit 1</code> = Fehler – Überwachungssysteme und die Aufgabenplanung können darauf reagieren.</li>
+  <li><b>Konfiguration externalisieren:</b> Pfade, Serverlisten und Grenzwerte in eine separate Datei (CSV/JSON) oder Parameter auslagern, statt hart im Code zu verankern.</li>
+  <li><b>Dry-Run-Modus einbauen:</b> Über <code>SupportsShouldProcess</code> das <code>-WhatIf</code>-Verhalten implementieren (<code>if ($PSCmdlet.ShouldProcess($ziel,$aktion)) { … }</code>).</li>
+  <li><b>Versionieren:</b> Skripte in einem Repository (z. B. Git) verwalten; Versionsnummer im Header pflegen – Änderungen nachvollziehbar halten.</li>
+  <li><b>Immer zuerst Testumgebung:</b> Gleiche Regel wie bei AD/DNS/DHCP: kein Experiment am Produktivsystem, erst Labor (virtuelle Maschine).</li>
+</ul>
+
+<h2>8. Die wichtigsten Befehle auf einen Blick</h2>
+<pre># Skript ausführen
+.\skript.ps1 -ServerName SRV01 -Verbose
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File skript.ps1
+
+# Parameterisiertes Skript-Skelett
+[CmdletBinding(SupportsShouldProcess)]
+param([Parameter(Mandatory)][string]$Name, [int]$Alter = 30)
+
+# Funktionen, Fehler, Log
+function Write-Log { param($Message, $Level='INFO') … }
+try { … } catch { Write-Warning $_.Exception.Message } finally { … }
+
+# CSV-Daten verarbeiten
+Import-Csv datei.csv -Delimiter ';' | ForEach-Object { … }
+
+# Objekte sauber erzeugen (für Reports)
+[PSCustomObject]@{ Key = $wert; Free = $GB }
+
+# Aufgabe planen
+New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-File C:\Admin\job.ps1'
+Register-ScheduledTask -TaskName 'Job' -Action $action -Trigger $trigger
+
+# Debugging
+Set-PSBreakpoint -Script .\skript.ps1 -Line 12
+$DebugPreference = 'Continue'</pre>
+
+<div class="pagebreak"></div>
+<h2>9. Selbsttest</h2>
+<ol>
+  <li>Nenne die typischen Bausteine eines professionellen PowerShell-Skripts und ihren Zweck.</li>
+  <li>Was bewirkt <code>[CmdletBinding(SupportsShouldProcess)]</code> und wofür nutzt man es?</li>
+  <li>Was bedeuten <code>try</code>, <code>catch</code> und <code>finally</code> und warum läuft <code>finally</code> immer?</li>
+  <li>Warum sollte ein Automatisierungsskript <b>idempotent</b> sein? Nenne ein Beispiel.</li>
+  <li>Welche Vorteile bietet das Einlesen von Benutzern aus einer CSV gegenüber hartcodierten Namen im Skript?</li>
+  <li>Nenne drei typische Parameter beim geplanten Aufruf von <code>powershell.exe</code> in der Aufgabenplanung und deren Zweck.</li>
+  <li>Warum kann ein manuell laufendes Skript in der Aufgabenplanung trotzdem fehlschlagen?</li>
+  <li>Wofür stehen Exit-Codes wie <code>exit 0</code> und <code>exit 1</code>, und wer nutzt sie?</li>
+  <li>Wie funktioniert „Dry-Run" mit <code>-WhatIf</code> und wo baust du das selbst in einem Skript ein?</li>
+  <li>Nenne zwei Befehle, mit denen man ein Skript Schritt für Schritt debuggen kann.</li>
+</ol>
+
+<div class="box">
+  <b class="titel">✅ Lösungsskizze (Auswahl)</b>
+  <ol>
+    <li>Kommentar-Header (.SYNOPSIS …, zeigt Get-Help), param()-Block mit Validierung, Hauptteil in Funktionen, Fehlerbehandlung (try/catch), Logging, sauberer Exit-Code.</li>
+    <li>Verleiht dem Skript Cmdlet-Fähigkeiten: <code>-Verbose</code>, <code>-WhatIf</code>, <code>-Confirm</code>; <code>ShouldProcess</code> erlaubt kontrollierten Probelauf ohne echte Änderung.</li>
+    <li>try = geschützter Versuch, catch = Fehlerreaktion (Log/Mail/exit 1), finally = Aufräumen (Temp-Dateien löschen, Verbindungen schließen) – läuft immer, auch bei Fehler oder Return.</li>
+    <li>Mehrfachausführung ohne Schaden: z. B. erst <code>Test-Path</code>/<code>Get-LocalUser</code> prüfen, erst dann anlegen – sonst gibt es Dubletten oder Fehler beim zweiten Lauf.</li>
+    <li>Flexibilität (jede Woche neue Liste ohne Codeänderung), weniger Tippfehler, Trennung von Code und Daten, Wiederverwendbarkeit desselben Skripts.</li>
+    <li><code>-NoProfile</code> (schneller, ohne Nutzerprofil), <code>-ExecutionPolicy Bypass</code> (nur für diesen Aufruf), <code>-File</code> (Pfad zum Skript, sauber quoten).</li>
+    <li>Aufgabenplanung nutzt oft ein anderes Konto und Arbeitsverzeichnis: fehlende Rechte, relative Pfade, nicht geladenes Modul oder Profile-Fehler treten dort auf.</li>
+    <li>Erfolg (0) und Fehler (1 ff.) als Rückgabewert – Überwachungssysteme, Wrapper-Skripte und der Taskplaner reagieren darauf (z. B.Retry oder Alarm).</li>
+    <li><code>-WhatIf</code> zeigt, was passieren würde, ohne es zu tun; eingebaut via <code>SupportsShouldProcess</code> + <code>if ($PSCmdlet.ShouldProcess(...))</code> um die eigentliche Aktion.</li>
+    <li><code>Set-PSBreakpoint -Script</code> (Haltepunkt setzen) und <code>$DebugPreference = 'Continue'</code> mit <code>Write-Debug</code>-Meldungen (alternativ: direkte Ausgabe mit <code>Write-Verbose</code>).</li>
+  </ol>
+</div>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: Automatisierungsgoldene Regel</b>
+  <b>Z</b>erlegen → <b>F</b>unktion bauen → <b>E</b>rror abfangen → <b>L</b>oggen → <b>T</b>ask planen — kurz: <b>„ZFELT"</b> → „<i>Zerlegst, Funktionierst, Errorst, Loggst, Timst.</i>"
+</div>
+
+<footer>
+  Lernblatt „Eigene PowerShell-Skripte für Automatisierung" · erstellt für Auszubildende IT-Systemtechnik · Zum PDF-Export: Strg+P → „Als PDF speichern"
+</footer>
+
+</body>
+</html>

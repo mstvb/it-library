@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Lernblatt: PowerShell für IT-Systemtechnik</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --accent: #2f6fb2;
+    --light: #edf3f9;
+    --border: #ccdbea;
+    --text: #1f2933;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 50px;
+    background: #fff;
+    font-size: 14.5px;
+  }
+  header {
+    border-bottom: 4px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+  }
+  h1 { color: var(--primary); font-size: 27px; margin-bottom: 4px; }
+  header .meta { color: #666; font-size: 12.5px; }
+  h2 {
+    color: var(--primary);
+    font-size: 19px;
+    margin: 26px 0 10px 0;
+    padding: 6px 12px;
+    background: var(--light);
+    border-left: 5px solid var(--accent);
+    page-break-after: avoid;
+  }
+  h3 { color: var(--primary); font-size: 15px; margin: 16px 0 6px; page-break-after: avoid; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 22px; }
+  li { margin-bottom: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 13px;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 13px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--light); }
+  .box {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  .box b.titel { color: var(--primary); display: block; margin-bottom: 4px; }
+  .merk {
+    background: #fdf6e3;
+    border-left: 5px solid #d4a017;
+  }
+  .warn {
+    background: #fdeeee;
+    border-left: 5px solid #c0392b;
+  }
+  .schritt {
+    display: flex;
+    align-items: flex-start;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .schritt .nr {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    margin-top: 2px;
+  }
+  .schritt .inhalt { flex: 1; }
+  .schritt b.kopf { color: var(--primary); font-size: 15px; display: block; margin-bottom: 3px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #e9eff6;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  pre {
+    background: #1f2933;
+    color: #cfe2f5;
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    page-break-inside: avoid;
+  }
+  footer {
+    margin-top: 34px;
+    padding-top: 10px;
+    border-top: 2px solid var(--border);
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+  }
+  @media print {
+    body { padding: 15mm 18mm; font-size: 12px; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; }
+    .pagebreak { page-break-before: always; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lernblatt: PowerShell für IT-Systemtechnik</h1>
+  <div class="meta">IT-Systemtechnik · Fachinformatiker/-in Systemintegration · Windows Shell &amp; Automatisierung · Stand: Dezember 2026</div>
+</header>
+
+<div class="box">
+  <b class="titel">🎯 Lernziele</b>
+  Nach diesem Lernblatt kannst du: (1) die PowerShell starten und ihre Funktionsweise (Cmdlets, Objekte, Pipeline) erklären, (2) die wichtigsten Befehle für Alltag und Administration nutzen, (3) Variablen, Schleifen und einfache Skripte schreiben sowie (4) mit Get-Help und Get-Member selbstständig lernen.
+</div>
+
+<h2>1. Was ist PowerShell?</h2>
+<p><b>PowerShell</b> ist die Befehlszeilen- und Skriptumgebung von Microsoft. Sie ist im Gegensatz zur klassischen Eingabeaufforderung (<code>cmd.exe</code>) <b>objektbasiert</b>: Befehle geben keine Textzeilen zurück, sondern .NET-Objekte mit Eigenschaften und Methoden. Das macht sie weit mächtiger und ermöglicht Automatisierung nahezu aller Windows-Verwaltungsaufgaben.</p>
+<table>
+  <tr><th>Eigenschaft</th><th>cmd.exe</th><th>PowerShell</th></tr>
+  <tr><td>Ausgabe</td><td>reiner Text</td><td><b>Objekte</b> (strukturiert, filterbar)</td></tr>
+  <tr><td>Sprachumfang</td><td>primitive Batch-Skripte</td><td>vollwertige Skriptsprache (Variablen, Schleifen, Fehlerbehandlung)</td></tr>
+  <tr><td>Remote-Verwaltung</td><td>eingeschränkt</td><td>native (WinRM/PS-Remoting)</td></tr>
+  <tr><td>Erweiterbarkeit</td><td>kaum</td><td>Module, PowerShell Gallery, .NET-Zugriff</td></tr>
+</table>
+<p>PowerShell existiert in zwei Ausgaben: das eingebaute <b>Windows PowerShell 5.1</b> und die neuere, plattformübergreifende <b>PowerShell 7+</b> („PowerShell Core", zusätzlich für Linux/macOS). Administrator-Aufgaben brauchen in der Regel <b>erhöhte Rechte</b> („Als Administrator ausführen").</p>
+
+<div class="box merk">
+  <b class="titel">📌 Merksatz: Verb-Nomen-Schema</b>
+  Alle Cmdlets folgen dem Muster <b>Verb-Nomen</b>: <code>Get-Process</code>, <code>Stop-Service</code>, <code>New-Item</code>. Einmal verstanden, errätst du tausende Befehle. Empfohlene Verben heißen <b>Get, Set, New, Remove, Start, Stop, Add, Copy, Export, Import</b>.
+</div>
+
+<h2>2. Grundprinzip: Objekte und die Pipeline</h2>
+<p>Der <b>Pipeline-Operator</b> <code>|</code> leitet das Ergebnis eines Cmdlets an das nächste weiter – nicht als Text, sondern als vollständige Objekte. Beispiel:</p>
+<pre>Get-Process | Where-Object CPU -gt 100 | Sort-Object CPU -Descending | Select-Object -First 5</pre>
+<p>Lies es wie einen Satz: „Gib alle Prozesse aus, von denen CPU größer 100 ist, sortiere absteigend nach CPU, zeige die ersten fünf." Diese Sätze mit <code>Where</code>, <code>Sort</code>, <code>Select</code> baust du täglich – im Kopf, dann in der Konsole.</p>
+
+<h2>3. Schritt-für-Schritt: Erste Stunde PowerShell</h2>
+
+<div class="schritt"><div class="nr">1</div><div class="inhalt">
+<b class="kopf">Starten und Ausführungspolitik prüfen</b>
+Startmenü: <b>„Windows PowerShell"</b> bzw. „Terminal". Wichtig für Skripte: die Ausführungsrichtlinie:
+<pre>Get-ExecutionPolicy          # z. B. Restricted, RemoteSigned…
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</pre>
+<i>RemoteSigned</i> ist der übliche Praxiskompromiss: lokale Skripte laufen, aus dem Internet heruntergeladene nur mit gültiger Signatur.
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div class="inhalt">
+<b class="kopf">Selbst entdecken: die drei Königs-Cmdlets</b>
+<pre>Get-Help Get-Service -Examples   # Hilfe mit Beispielen
+Get-Command *service*            # alle Befehle mit „service" im Namen
+Get-Member                       # was steckt in einem Objekt?</pre>
+Damit lernst du PowerShell selbstständig – <b>ohne Google</b>. Zusätzlich: Tab-Taste vervollständigt Befehle, Pfeil-hoch kehrt zur letzten Zeile zurück, <code>F7</code> zeigt die Befehlshistorie.
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div class="inhalt">
+<b class="kopf">Variablen und Datentypen</b>
+Variablen beginnen immer mit <code>$</code>:
+<pre>$name = "Max"                  # String (Text)
+$zahl = 42                      # Int (Ganzzahl)
+$d = Get-Date                   # DateTime-Objekt
+$vollerName = "$name Müller"    # Expansion in Doppel-Hochkomma</pre>
+<b>Achtung:</b> In <b>Einzel-</b>Hochkomma <code>'$name'</code> wird NICHT ersetzt, in <b>Doppel-</b>Hochkomma <code>"$name"</code> schon!
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div class="inhalt">
+<b class="kopf">Kontrollstrukturen</b>
+<pre>If ($zahl -gt 10) {
+    Write-Output "groß"
+} Else {
+    Write-Output "klein"
+}
+
+ForEach ($dienst In Get-Service) {
+    Write-Output $dienst.Name
+}</pre>
+Vergleichsoperatoren heißen bewusst <b>-eq, -ne, -gt, -lt, -ge, -le</b> (nicht &lt;, &gt; – das sind Umleitungen!).
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div class="inhalt">
+<b class="kopf">Erstes eigenes Skript speichern</b>
+Skripte haben die Endung <b>.ps1</b>. Editor öffnen, Code einfügen, als <code>hallo.ps1</code> speichern und ausführen:
+<pre># hallo.ps1
+$datum = Get-Date -Format "dd.MM.yyyy HH:mm"
+Write-Output "Skript gestartet am $datum"
+Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter, @{n='FreiGB';e={[math]::Round($_.Free/1GB,1)}}
+</pre>
+Aufruf: <code>.\hallo.ps1</code> (wichtig: Punkt-Slash, sonst wird es nicht gefunden!).
+</div></div>
+
+<h2>4. Die wichtigsten Cmdlets im Alltag</h2>
+<table>
+  <tr><th>Aufgabe</th><th>Befehl</th><th>Beispiel</th></tr>
+  <tr><td>Dienste verwalten</td><td><code>Get-Service</code>, <code>Start-</code>/<code>Stop-Service</code></td><td><code>Restart-Service spooler</code></td></tr>
+  <tr><td>Prozesse</td><td><code>Get-Process</code>, <code>Stop-Process</code></td><td><code>Stop-Process -Name notepad</code></td></tr>
+  <tr><td>Event-Logs lesen</td><td><code>Get-WinEvent</code>, <code>Get-EventLog</code></td><td><code>Get-WinEvent -LogName System -MaxEvents 20</code></td></tr>
+  <tr><td>Netzwerk</td><td><code>Get-NetIPAddress</code>, <code>Test-Connection</code></td><td><code>Test-Connection dc01</code></td></tr>
+  <tr><td>Festplatte/Volume</td><td><code>Get-Volume</code>, <code>Get-Disk</code></td><td><code>Get-Volume C</code></td></tr>
+  <tr><td>Benutzer/Gruppen (lokal)</td><td><code>Get-LocalUser</code>, <code>Get-LocalGroupMember</code></td><td><code>New-LocalUser -Name "Azubi"</code></td></tr>
+  <tr><td>Windows-Features/Rollen</td><td><code>Get-WindowsFeature</code>, <code>Install-WindowsFeature</code></td><td><code>Install-WindowsFeature DHCP</code></td></tr>
+  <tr><td>Firewall-Regeln</td><td><code>Get-NetFirewallRule</code></td><td><code>Get-NetFirewallRule -Enabled True -Direction Inbound</code></td></tr>
+  <tr><td>Dateien/Ordner</td><td><code>Get-ChildItem</code>, <code>Copy-Item</code>, <code>Remove-Item</code></td><td><code>Get-ChildItem C:\Logs -Filter *.log</code></td></tr>
+</table>
+
+<h2>5. Sicherheit: ExecutionPolicy &amp; REMOTE (PS-Remoting)</h2>
+<p><b>Remote-Verwaltung</b> gehört zu den Stärken von PowerShell – kein RDP nötig, ein Befehl steuert hunderte Server:</p>
+<pre># Einmalig auf dem Zielsystem aktivieren
+Enable-PSRemoting -Force
+
+# 1:1-Sitzung auf einen Server
+Enter-PSSession -ComputerName SRV01
+
+# Befehl auf viele Maschinen gleichzeitig
+Invoke-Command -ComputerName SRV01, SRV02 -ScriptBlock {
+    Get-Service -Name "W32Time"
+}</pre>
+<p>PS-Remoting nutzt <b>WinRM</b> (HTTP-Port 5985 / HTTPS 5986). Wichtig für die Sicherheit: Skripte nie blind ausführen, sondern vorher lesen; Signierung (Authenticode) für produktive Umgebungen; Puffer/AllUser-/CurrentUser-Scopes der ExecutionPolicy kennen.</p>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: was die Pipeline kennt</b>
+  Filter: <b>Where-Object</b> (Wo?) → Sortieren: <b>Sort-Object</b> → Auswählen: <b>Select-Object</b> → Zählen/Messen: <b>Measure-Object</b> → Anzeigen: <b>Format-Table</b>/<b>Format-List</b> → Export: <b>Export-Csv</b>/<b>Out-File</b>. Die typische Kette: <b>„Wo-Sort-Select-Show"</b>.
+</div>
+
+<h2>6. Troubleshooting – typische Fehler und Lösungen</h2>
+<div class="box warn">
+  <b class="titel">⚠️ Faustregel</b>
+  Lesen, was der Fehler sagt! PowerShell-Fehlermeldungen sind auf Deutsch/Englisch konkret: Sie nennen oft Cmdlet, Parameter und Ursache. Erst danach suchen.
+</div>
+<table>
+  <tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr>
+  <tr><td><code>„Skripte deaktiviert auf diesem System"</code></td><td>ExecutionPolicy = Restricted</td><td><code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code></td></tr>
+  <tr><td><code>„Befehl nicht erkannt"</code> bei <code>hallo.ps1</code></td><td>Pfad nicht im aktuellen Verzeichnis gesucht</td><td>Mit <code>.\hallo.ps1</code> aufrufen, nicht nur <code>hallo.ps1</code></td></tr>
+  <tr><td><code>„Zugriff verweigert"</code></td><td>Keine erhöhten Rechte</td><td>PowerShell „Als Administrator ausführen"</td></tr>
+  <tr><td>Variable bleibt leer/String falsch</td><td>Einfache statt doppelte Hochkomma (keine Expansion)</td><td><code>"$name"</code> statt <code>'$name'</code> verwenden</td></tr>
+  <tr><td>Vergleich scheint immer wahr</td><td>&lt;/&gt; statt -gt/-lt verwendet</td><td>Vergleichsoperatoren: <code>-eq -ne -gt -lt -ge -le</code></td></tr>
+  <tr><td>Remote-Befehl scheitert</td><td>WinRM nicht aktiviert/Firewall blockt 5985</td><td><code>Enable-PSRemoting</code> auf Ziel, Firewallregel prüfen</td></tr>
+  <tr><td>Module fehlen</td><td>Modul nicht importiert/nicht installiert</td><td><code>Import-Module</code> bzw. <code>Install-Module</code> (PowerShell Gallery)</td></tr>
+</table>
+
+<h2>7. Best Practices für Skripte und Alltag</h2>
+<ul>
+  <li><b>Erst lesen, dann ausführen:</b> Niemals Skripte aus dem Internet ungeprüft starten – PowerShell kann Systeme tiefgreifend verändern.</li>
+  <li><b>Konventionen beachten:</b> Approved Verbs (<code>Get-Verb</code>) für eigene Funktionen, sprechende Variablennamen (<code>$serverName</code> statt <code>$x</code>).</li>
+  <li><b>-WhatIf nutzen:</b> Viele „gefährliche" Cmdlets unterstützen <code>-WhatIf</code> – sie zeigen, <i>was</i> passieren würde, ohne es zu tun. Ideal vor <code>Remove-</code>/<code>Set-</code>-Befehlen!</li>
+  <li><b>Ergebnisse dokumentieren:</b> <code>Start-Transcript</code> protokolliert die ganze Sitzung – gut für Nachweise und Azubi-Ausbildungsnachweise.</li>
+  <li><b>Einmal schreiben, wiederverwenden:</b> Wiederkehrende Aufgaben als Funktionen in Modulen (persönliches Modul-Verzeichnis <code>$env:PSModulePath</code>).</li>
+  <li><b>Nicht im Produktionssystem experimentieren:</b> Gleiche Regel wie bei AD/DNS/DHCP: erst Testumgebung, dann Produktiv.</li>
+</ul>
+
+<h2>8. Die wichtigsten Befehle auf einen Blick</h2>
+<pre># Hilfe & Entdeckung
+Get-Help <Cmdlet> -Examples      # Hilfe mit Beispielen
+Get-Command *firewall*           # passende Befehle finden
+Get-Member                       # Objekt-Eigenschaften/Methoden
+Get-Verb                         # erlaubte Verben
+
+# Pipeline-Grundkit
+Get-Process | Where-Object CPU -gt 100 |
+  Sort-Object CPU -Descending | Select-Object -First 5
+Get-Service | Measure-Object     # Anzahl/Eigenschaften zählen
+
+# System-Inventur in einem Einzeiler
+Get-ComputerInfo | Select-Object CsName, OsName, OsArchitecture
+
+# Objekte speichern & wiederverwenden
+$srv = Get-Service W32Time
+$srv.Start()                     # Methode am Objekt aufrufen
+
+# Massenverwaltung remote
+Invoke-Command -ComputerName SRV01, SRV02 -ScriptBlock { Get-Service }
+
+# Export für Berichte
+Get-Process | Export-Csv C:\Temp\Prozesse.csv -NoTypeInformation -Delimiter ";"
+
+# Protokoll der Sitzung
+Start-Transcript -Path C:\Temp\Sitzung.txt</pre>
+
+<div class="pagebreak"></div>
+<h2>9. Selbsttest</h2>
+<ol>
+  <li>Was ist der fundamentale Unterschied zwischen cmd.exe und PowerShell bei der Ausgabe von Befehlen?</li>
+  <li>Nenne das Namensschema der Cmdlets und erkläre, warum es dir beim Lernen hilft.</li>
+  <li>Was macht der Pipeline-Operator und warum ist er in PowerShell mächtiger als in Unix-Shells?</li>
+  <li>Nenne die typische Kette „Wo-Sort-Select-Show" mit den echten Cmdlet-Namen.</li>
+  <li>Warum wird <code>.\skript.ps1</code> mit Punkt-Slash aufgerufen?</li>
+  <li>Was ist der Unterschied zwischen <code>"$name"</code> und <code>'$name'</code>?</li>
+  <li>Warum heißt es <code>-gt</code> statt <code>&gt;</code> beim Vergleichen?</li>
+  <li>Was macht <code>-WhatIf</code> und bei welchen Cmdlets lohnt es sich besonders?</li>
+  <li>Du sollst denselben Check auf 30 Server ausführen. Welches Cmdlet nutzt du und wie sieht der Grundaufbau aus?</li>
+  <li>Nenne drei Cmdlets, mit denen man PowerShell <b>selbstständig</b> lernt, ohne externe Hilfe.</li>
+</ol>
+
+<div class="box">
+  <b class="titel">✅ Lösungsskizze (Auswahl)</b>
+  <ol>
+    <li>cmd gibt reinen Text zurück; PowerShell liefert <b>Objekte</b> mit Eigenschaften und Methoden – dadurch ist Filtern/Sortieren zuverlässig und präzise.</li>
+    <li><b>Verb-Nomen</b> (z. B. <code>Get-Service</code>); erlaubte Verben per <code>Get-Verb</code>. Einmal gelernt, lässt sich ein Befehl oft ableiten statt auswendig lernen.</li>
+    <li><code>|</code> übergibt komplette Objekte statt Text – Struktur bleibt erhalten, jedes Zwischenergebnis bleibt frei filterbar/sortierbar.</li>
+    <li><code>Where-Object</code> → <code>Sort-Object</code> → <code>Select-Object</code> → <code>Format-Table</code>/<code>Out-GridView</code> bzw. Export.</li>
+    <li>Aus Sicherheitsgründen wird das aktuelle Verzeichnis nicht automatisch durchsucht – der Aufruf macht den Pfad explizit (Schutz vor verfahrenen Skripten).</li>
+    <li>Doppelte Hochkomma ersetzen Variablen (Expansion), einfache nicht – <code>'$name'</code> bleibt Literal.</li>
+    <li><code>&gt;</code> ist in PowerShell der Umleitungsoperator; Vergleiche sind deshalb eigene Operatoren (-gt, -lt, -eq …).</li>
+    <li><code>-WhatIf</code> zeigt eine Probelauf-Ausgabe ohne Ausführung; besonders bei <code>Remove-</code>, <code>Set-</code>, <code>New-</code> gegen Produktionssysteme.</li>
+    <li><code>Invoke-Command -ComputerName (Liste) -ScriptBlock { … }</code> – idealerweise mit einem .ps1-Skript statt Freihandcode.</li>
+    <li><code>Get-Help</code>, <code>Get-Command</code>, <code>Get-Member</code> (plus <code>Get-Verb</code>).</li>
+  </ol>
+</div>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: Der Lernpfad in einem Satz</b>
+  <b>H</b>ilfe holen (<code>Get-Help</code>) → <b>O</b>bjekte verstehen (<code>Get-Member</code>) → <b>P</b>ipeline bauen (Wo-Sort-Select) → <b>E</b>rgebnis prüfen (<code>-WhatIf</code>) → <b>S</b>kript speichern (.ps1) — kurz: <b>„HOPES"</b>: <i>„Hilfe, Objekte, Pipeline, Evaluate, Skript."</i>
+</div>
+
+<footer>
+  Lernblatt „PowerShell für IT-Systemtechnik" · erstellt für Auszubildende IT-Systemtechnik · Zum PDF-Export: Strg+P → „Als PDF speichern"
+</footer>
+
+</body>
+</html>

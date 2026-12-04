@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Active Directory - Lernblatt</title>
+
+<meta name="category" content="IT-Labor">
+<meta name="difficulty" content="Grundlagen">
+<meta name="keywords" content="Active Directory, Domäne, Windows Server">
+
+<link rel="stylesheet" href="accessibility.css">
+
+<style>
+
+body{
+    font-family:Segoe UI, Arial, sans-serif;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+    background:#f5f7fa;
+    color:#2c3e50;
+    line-height:1.7;
+}
+
+header{
+    background:#ffffff;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    margin-bottom:20px;
+}
+
+main{
+    display:grid;
+    gap:20px;
+}
+
+section{
+    background:#ffffff;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+h1{
+    margin-top:0;
+}
+
+h2{
+    border-bottom:2px solid #e5e5e5;
+    padding-bottom:8px;
+}
+
+code{
+    background:#f0f0f0;
+    padding:2px 5px;
+    border-radius:4px;
+}
+
+pre{
+    background:#1e1e1e;
+    color:#ffffff;
+    padding:15px;
+    border-radius:8px;
+    overflow:auto;
+}
+
+.note{
+    background:#fff8dc;
+    border-left:5px solid #ffc107;
+    padding:10px;
+}
+
+.success{
+    background:#e8f9e8;
+    border-left:5px solid #28a745;
+    padding:10px;
+}
+
+.warning{
+    background:#ffeaea;
+    border-left:5px solid #dc3545;
+    padding:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,
+td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+th{
+    background:#f3f3f3;
+}
+
+img{
+    max-width:100%;
+    height:auto;
+    border-radius:10px;
+}
+
+.skip-link{
+    position:absolute;
+    left:-9999px;
+}
+
+.skip-link:focus{
+    left:10px;
+    top:10px;
+    background:black;
+    color:white;
+    padding:10px;
+    z-index:9999;
+}
+
+.navigation{
+    margin-bottom:20px;
+}
+
+.navigation a{
+    display:inline-block;
+    padding:10px 15px;
+    margin-right:5px;
+    border-radius:8px;
+    text-decoration:none;
+    background:#2980b9;
+    color:white;
+}
+
+.navigation a:hover{
+    background:#1f6391;
+}
+
+footer{
+    margin-top:30px;
+    text-align:center;
+    color:#666;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="#content" class="skip-link">
+Zum Inhalt springen
+</a>
+
+<header>
+
+<h1>📚 Active Directory</h1>
+
+<p>
+Kategorie: <strong>IT-Labor</strong>
+</p>
+
+<p>
+Schwierigkeit: <strong>Grundlagen</strong>
+</p>
+
+</header>
+
+<nav class="navigation" aria-label="Navigation">
+
+<a href="index.htm">
+🏠 Übersicht
+</a>
+
+<a href="#grundlagen">
+Grundlagen
+</a>
+
+<a href="#befehle">
+Befehle
+</a>
+
+<a href="#zusammenfassung">
+Zusammenfassung
+</a>
+
+</nav>
+
+<main id="content">
+
+<section id="grundlagen">
+
+<h2>Grundlagen</h2>
+
+<p>
+
+Das <strong>Active Directory (AD)</strong>
+ist der Verzeichnisdienst von Microsoft
+für Windows-Domänen.
+
+Es ermöglicht die zentrale Verwaltung von:
+
+</p>
+
+<ul>
+
+<li>Benutzern</li>
+
+<li>Gruppen</li>
+
+<li>Computern</li>
+
+<li>Druckern</li>
+
+<li>Berechtigungen</li>
+
+</ul>
+
+<div class="note">
+
+<strong>Merke:</strong>
+
+Eine Domäne verwaltet Benutzerkonten
+zentral über einen Domänencontroller.
+
+</div>
+
+</section>
+
+<section>
+
+<h2>Domänenstruktur</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Objekt</th>
+<th>Beschreibung</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td>Benutzer</td>
+<td>Anmeldekonten</td>
+</tr>
+
+<tr>
+<td>Gruppen</td>
+<td>Verwaltung von Berechtigungen</td>
+</tr>
+
+<tr>
+<td>OU</td>
+<td>Organisationseinheiten</td>
+</tr>
+
+<tr>
+<td>Computer</td>
+<td>Domänenmitglieder</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</section>
+
+<section id="befehle">
+
+<h2>Wichtige Befehle</h2>
+
+<pre><code>Get-ADUser -Filter *
+
+Get-ADGroup -Filter *
+
+Get-ADComputer -Filter *
+
+Get-ADDomain</code></pre>
+
+<div class="success">
+
+Diese Befehle verwenden das Modul
+<strong>ActiveDirectory</strong>
+für PowerShell.
+
+</div>
+
+</section>
+
+<section>
+
+<h2>Praxisaufgabe</h2>
+
+<ol>
+
+<li>Neue OU erstellen</li>
+
+<li>Benutzer anlegen</li>
+
+<li>Gruppe erstellen</li>
+
+<li>Benutzer der Gruppe hinzufügen</li>
+
+<li>Anmeldung testen</li>
+
+</ol>
+
+</section>
+
+<section id="zusammenfassung">
+
+<h2>Zusammenfassung</h2>
+
+<ul>
+
+<li>Active Directory verwaltet Objekte zentral.</li>
+
+<li>Domänencontroller speichern die Datenbank.</li>
+
+<li>OUs strukturieren die Verwaltung.</li>
+
+<li>Gruppen vereinfachen Berechtigungen.</li>
+
+</ul>
+
+<div class="warning">
+
+Prüfungsrelevant:
+Die Unterschiede zwischen
+Benutzer, Gruppe und OU
+werden häufig abgefragt.
+
+</div>
+
+</section>
+
+</main>
+
+<footer>
+
+<p>
+Ende des Lernblatts
+</p>
+
+<p>
+Version 1.0
+</p>
+
+</footer>
+
+<script src="accessibility.js"></script>
+
+</body>
+</html>

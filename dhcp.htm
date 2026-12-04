@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DHCP-Server einrichten - Studienblatt</title>
+
+<meta name="category" content="Netzwerktechnik">
+<meta name="difficulty" content="Fortgeschritten">
+<meta name="keywords"
+content="DHCP, DORA, Scope, Lease, Reservierung, Relay Agent, Windows Server">
+
+<link rel="stylesheet" href="accessibility.css">
+
+<style>
+
+body{
+    font-family:Segoe UI, Arial, sans-serif;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+    background:var(--bg,#f5f7fa);
+    color:var(--text,#2c3e50);
+    line-height:1.7;
+}
+
+header,
+section{
+    background:var(--surface,#ffffff);
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:var(
+        --surface-shadow,
+        0 2px 10px rgba(0,0,0,.08)
+    );
+}
+
+.navigation{
+    margin-bottom:20px;
+}
+
+.navigation a{
+    display:inline-block;
+    margin-right:5px;
+    margin-bottom:5px;
+    padding:10px 15px;
+    border-radius:8px;
+    text-decoration:none;
+    background:var(--accent,#2980b9);
+    color:var(--accent-text,#fff);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,
+td{
+    border:1px solid var(--border,#dcdcdc);
+    padding:10px;
+}
+
+th{
+    background:var(--surface-alt,#f3f3f3);
+}
+
+.note{
+    background:var(--note-bg,#fff8dc);
+    border-left:5px solid var(--note-border,#ffc107);
+    padding:12px;
+}
+
+.success{
+    background:var(--success-bg,#e8f9e8);
+    border-left:5px solid var(--success-border,#28a745);
+    padding:12px;
+}
+
+.warning{
+    background:var(--warning-bg,#ffeaea);
+    border-left:5px solid var(--warning-border,#dc3545);
+    padding:12px;
+}
+
+pre{
+    background:var(--code-bg,#1e1e1e);
+    color:var(--code-text,#ffffff);
+    padding:15px;
+    border-radius:8px;
+    overflow:auto;
+}
+
+details{
+    margin-bottom:10px;
+    border:1px solid var(--border,#ccc);
+    border-radius:8px;
+    padding:10px;
+}
+
+summary{
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.skip-link{
+    position:absolute;
+    left:-9999px;
+}
+
+.skip-link:focus{
+    left:10px;
+    top:10px;
+    background:var(--accent,#000);
+    color:var(--accent-text,#fff);
+    padding:10px;
+}
+
+footer{
+    text-align:center;
+    color:var(--text-muted,#666);
+    margin-top:30px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="#content" class="skip-link">
+Zum Inhalt springen
+</a>
+
+<header>
+
+<h1>📚 DHCP-Server einrichten</h1>
+
+<p>
+Kategorie: <strong>Netzwerktechnik</strong>
+</p>
+
+<p>
+Schwierigkeit:
+<strong>Fortgeschritten</strong>
+</p>
+
+</header>
+
+<nav class="navigation">
+
+<a href="index.htm">🏠 Übersicht</a>
+<a href="#grundlagen">Grundlagen</a>
+<a href="#dora">DORA</a>
+<a href="#theorie">Theorie</a>
+<a href="#praxis">Praxis</a>
+<a href="#befehle">Befehle</a>
+<a href="#lernkarten">Lernkarten</a>
+<a href="#troubleshooting">Fehlersuche</a>
+<a href="#zusammenfassung">Zusammenfassung</a>
+
+</nav>
+
+<main id="content">
+
+<section id="grundlagen">
+
+<h2>Grundlagen</h2>
+
+<p>
+
+DHCP (Dynamic Host Configuration Protocol)
+verteilt automatisch Netzwerkkonfigurationen
+an Clients.
+
+</p>
+
+<ul>
+
+<li>IP-Adresse</li>
+<li>Subnetzmaske</li>
+<li>Standardgateway</li>
+<li>DNS-Server</li>
+
+</ul>
+
+<p>
+
+Ohne DHCP müsste jeder Client
+manuell konfiguriert werden.
+
+</p>
+
+<div class="note">
+
+<strong>Merke:</strong>
+
+DHCP liefert automatisch
+IP-Adresse, Subnetzmaske,
+DNS und Gateway.
+
+</div>
+
+</section>
+
+<section id="dora">
+
+<h2>DORA-Ablauf</h2>
+
+<table>
+
+<tr>
+<th>Schritt</th>
+<th>Bedeutung</th>
+</tr>
+
+<tr>
+<td>Discover</td>
+<td>Client sucht DHCP-Server</td>
+</tr>
+
+<tr>
+<td>Offer</td>
+<td>Server bietet Adresse an</td>
+</tr>
+
+<tr>
+<td>Request</td>
+<td>Client fordert Adresse an</td>
+</tr>
+
+<tr>
+<td>Acknowledge</td>
+<td>Server bestätigt Lease</td>
+</tr>
+
+</table>
+
+<div class="success">
+
+DORA ist die Grundlage jeder
+DHCP-Kommunikation.
+
+</div>
+
+</section>
+
+<section id="theorie">
+
+<h2>Theorie und Begriffe</h2>
+
+<table>
+
+<tr>
+<th>Begriff</th>
+<th>Beschreibung</th>
+</tr>
+
+<tr>
+<td>Scope</td>
+<td>
+Adresspool aus dem DHCP
+IP-Adressen vergibt.
+</td>
+</tr>
+
+<tr>
+<td>Lease</td>
+<td>
+Zeitspanne einer vergebenen
+IP-Adresse.
+</td>
+</tr>
+
+<tr>
+<td>Reservierung</td>
+<td>
+Feste Zuordnung einer
+IP-Adresse zu einer MAC-Adresse.
+</td>
+</tr>
+
+<tr>
+<td>Relay Agent</td>
+<td>
+Leitet DHCP-Anfragen über
+Subnetzgrenzen hinweg weiter.
+</td>
+</tr>
+
+<tr>
+<td>Autorisierung</td>
+<td>
+Schutz gegen Rogue-DHCP-Server
+in Active Directory.
+</td>
+</tr>
+
+</table>
+
+</section>
+
+<section id="praxis">
+
+<h2>Praxisaufgaben</h2>
+
+<ol>
+
+<li>DHCP-Rolle installieren</li>
+
+<li>DHCP-Server autorisieren</li>
+
+<li>Scope LAN-Clients erstellen</li>
+
+<li>Gateway und DNS konfigurieren</li>
+
+<li>Reservierung für Drucker anlegen</li>
+
+<li>Client mit ipconfig testen</li>
+
+</ol>
+
+<div class="success">
+
+<strong>Ziel:</strong>
+
+Einen vollständigen DHCP-Server
+auf Windows Server bereitstellen.
+
+</div>
+
+</section>
+
+<section id="befehle">
+
+<h2>Befehle und Werkzeuge</h2>
+
+<pre><code>Install-WindowsFeature DHCP -IncludeManagementTools
+
+Add-DhcpServerv4Scope -Name "LAN-Clients"
+-StartRange 192.168.10.100
+-EndRange 192.168.10.200
+-SubnetMask 255.255.255.0
+
+Set-DhcpServerv4OptionValue
+-Router 192.168.10.1
+-DnsServer 192.168.10.10
+
+ipconfig /release
+ipconfig /renew
+ipconfig /all</code></pre>
+
+</section>
+
+<section id="lernkarten">
+
+<h2>🧠 Lernkarten</h2>
+
+<details>
+<summary>Was bedeutet DORA?</summary>
+<p>
+Discover, Offer,
+Request, Acknowledge.
+</p>
+</details>
+
+<details>
+<summary>Was ist ein Scope?</summary>
+<p>
+Ein Bereich mit IP-Adressen,
+die der DHCP-Server vergeben darf.
+</p>
+</details>
+
+<details>
+<summary>Wofür wird ein Relay Agent benötigt?</summary>
+<p>
+Damit DHCP über mehrere
+Subnetze hinweg funktioniert.
+</p>
+</details>
+
+<details>
+<summary>Was bedeutet APIPA?</summary>
+<p>
+Der Client hat keinen
+DHCP-Server erreicht und erhält
+eine Adresse aus 169.254.x.x.
+</p>
+</details>
+
+<details>
+<summary>Welche Ports nutzt DHCP?</summary>
+<p>
+UDP 67 (Server)
+und UDP 68 (Client).
+</p>
+</details>
+
+</section>
+
+<section id="troubleshooting">
+
+<h2>Fehlersuche</h2>
+
+<table>
+
+<tr>
+<th>Problem</th>
+<th>Lösung</th>
+</tr>
+
+<tr>
+<td>169.254.x.x</td>
+<td>DHCP-Server nicht erreichbar</td>
+</tr>
+
+<tr>
+<td>Kein Internet</td>
+<td>Gateway oder DNS falsch</td>
+</tr>
+
+<tr>
+<td>Falsches Subnetz</td>
+<td>Rogue-DHCP prüfen</td>
+</tr>
+
+<tr>
+<td>Reservierung greift nicht</td>
+<td>MAC-Adresse prüfen</td>
+</tr>
+
+<tr>
+<td>Scope erschöpft</td>
+<td>Adressbereich erweitern</td>
+</tr>
+
+</table>
+
+<div class="warning">
+
+APIPA bedeutet fast immer,
+dass kein DHCP-Server
+erreicht werden konnte.
+
+</div>
+
+</section>
+
+<section id="zusammenfassung">
+
+<h2>Zusammenfassung</h2>
+
+<ul>
+
+<li>DHCP automatisiert die Netzwerkkonfiguration.</li>
+
+<li>DORA beschreibt die vier Phasen der Adressvergabe.</li>
+
+<li>Ein Scope enthält den Adressbereich.</li>
+
+<li>Reservierungen binden IP-Adressen an MAC-Adressen.</li>
+
+<li>Relay Agents ermöglichen DHCP über mehrere Subnetze.</li>
+
+<li>DHCP-Server in AD müssen autorisiert werden.</li>
+
+</ul>
+
+<div class="success">
+
+<strong>Kernaussage:</strong>
+
+DHCP automatisiert die Vergabe von
+Netzwerkeinstellungen und reduziert
+Konfigurationsfehler erheblich.
+
+</div>
+
+</section>
+
+</main>
+
+<footer>
+
+<p>
+DHCP-Studienblatt Version 2.0
+</p>
+
+<p>
+Barrierefrei • Responsiv • Interaktiv
+</p>
+
+</footer>
+
+<script src="accessibility.js"></script>
+
+</body>
+
+</html>

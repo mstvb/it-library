@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Lernblatt: Switch-Typen in Hyper-V</title>
+<style>
+  :root {
+    --primary: #1e4a6e;
+    --accent: #2e7fc9;
+    --light: #ecf3f9;
+    --border: #cfe0ee;
+    --text: #1f2a33;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 50px;
+    background: #fff;
+    font-size: 14.5px;
+  }
+  header {
+    border-bottom: 4px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+  }
+  h1 { color: var(--primary); font-size: 27px; margin-bottom: 4px; }
+  header .meta { color: #666; font-size: 12.5px; }
+  h2 {
+    color: var(--primary);
+    font-size: 19px;
+    margin: 26px 0 10px 0;
+    padding: 6px 12px;
+    background: var(--light);
+    border-left: 5px solid var(--accent);
+    page-break-after: avoid;
+  }
+  h3 { color: var(--primary); font-size: 15px; margin: 16px 0 6px; page-break-after: avoid; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 22px; }
+  li { margin-bottom: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 13px;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 13px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--light); }
+  .box {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  .box b.titel { color: var(--primary); display: block; margin-bottom: 4px; }
+  .merk {
+    background: #fdf6e3;
+    border-left: 5px solid #d4a017;
+  }
+  .warn {
+    background: #fdeeee;
+    border-left: 5px solid #c0392b;
+  }
+  .schritt {
+    display: flex;
+    align-items: flex-start;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .schritt .nr {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    margin-top: 2px;
+  }
+  .schritt .inhalt { flex: 1; }
+  .schritt b.kopf { color: var(--primary); font-size: 15px; display: block; margin-bottom: 3px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #e9eff6;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  pre {
+    background: #1f2a33;
+    color: #cfe4f5;
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    page-break-inside: avoid;
+  }
+  footer {
+    margin-top: 34px;
+    padding-top: 10px;
+    border-top: 2px solid var(--border);
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+  }
+  @media print {
+    body { padding: 15mm 18mm; font-size: 12px; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; }
+    .pagebreak { page-break-before: always; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lernblatt: Switch-Typen in Hyper-V</h1>
+  <div class="meta">IT-Systemtechnik · Fachinformatiker/-in Systemintegration · Windows Server / Hyper-V Virtual Switching · Stand: Dezember 2026</div>
+</header>
+
+<div class="box">
+  <b class="titel">🎯 Lernziele</b>
+  Nach diesem Lernblatt kannst du: (1) die drei Typen des virtuellen Hyper-V-Switches benennen und voneinander abgrenzen, (2) für jedes Praxisszenario den passenden Typ begründen, (3) einen virtuellen Switch erstellen und VMs anschließen sowie (4) typische Netzwerkprobleme in Hyper-V diagnostizieren.
+</div>
+
+<h2>1. Hintergrund: Was ist ein virtueller Switch?</h2>
+<p>Ein <b>virtueller Switch (vSwitch)</b> ist eine Softwarekomponente des Hypervisors, die im Hypervisor-Kontext läuft (<b>Parent Partition</b>). Er verbindet virtuelle Netzwerkadapter (<b>vNICs</b>) der virtuellen Maschinen (VMs) miteinander und – je nach Typ – mit dem physischen Netzwerk. Technisch greift Hyper-V dabei auf die <b>VFD-Erweiterung des Netzwerkstapels</b> zu bzw. setzt auf die Filterung/Aufteilung des Datenverkehrs zwischen Parent- und Child-Partitionen.</p>
+<p>Wichtig zu verstehen: Der vSwitch ist <b>kein Router und kein DHCP-Server</b>. Er schaltet Frames auf Layer 2 (MAC-Adressen) – genau wie ein physischer Switch. Ob VMs Internet bekommen oder sich gegenseitig sehen, hängt allein davon ab, <b>welcher Typ</b> gewählt wurde.</p>
+
+<div class="box merk">
+  <b class="titel">📌 Merkbild: Ports schaltet, Typen entscheiden über Reichweite</b>
+  Der Switch schaltet – aber <b>wonach</b> er schaltet, entscheidet der Typ: <b>extern</b> = zur echten Welt, <b>intern</b> = nur Host + VMs, <b>privat</b> = nur VM unter VM.
+</div>
+
+<h2>2. Die drei Switch-Typen im Überblick</h2>
+<table>
+  <tr><th>Eigenschaft</th><th>Extern</th><th>Intern</th><th>Privat</th></tr>
+  <tr><td>Bindung an physische Netzwerkkarte (pNIC)</td><td><b>Ja</b></td><td>Nein</td><td>Nein</td></tr>
+  <tr><td>VM ↔ physisches Netzwerk / Internet</td><td><b>Ja</b></td><td>Nein (nur mit Zusatzmaßnahme)</td><td>Nein</td></tr>
+  <tr><td>VM ↔ Host (Parent Partition)</td><td><b>Ja</b></td><td><b>Ja</b></td><td>Nein</td></tr>
+  <tr><td>VM ↔ VM (dasselbe vSwitch)</td><td><b>Ja</b></td><td><b>Ja</b></td><td><b>Ja</b></td></tr>
+  <tr><td>Virtuelle Adapter auf dem Host sichtbar</td><td>Ja (vEthernet-Adapter)</td><td>Ja (vEthernet-Adapter)</td><td>Nein</td></tr>
+  <tr><td>Typischer Einsatzzweck</td><td>Produktive Server-VMs mit echter Netzwerkanbindung</td><td>Host-zu-VM-Kommunikation, isolierte Labor-VMs mit NAS-Routing</td><td>Isolierte Testlabore, „Firewall-Labore", Malware-Analyse, Trainingsumgebungen</td></tr>
+</table>
+
+<h3>Externer Switch</h3>
+<p>Bindet den vSwitch direkt an einen <b>physischen Netzwerkadapter</b> des Hosts. Der Adapter wird dabei faktisch vom Host „weggenommen" und dem Switch zugewiesen – der Host selbst kommuniziert dann über einen eigenen virtuellen Adapter (<code>vEthernet (&lt;Switchname&gt;)</code>). Produktive VMs, die wie echte Server im Netz stehen sollen, benötigen diesen Typ. Werden mehrere pNICs gebündelt, spricht man von <b>Switch Embedded Teaming (SET)</b> – das Bündeln mit dem klassischen LBFO-Teaming ist mit Hyper-V vSwitches <b>nicht</b> zulässig.</p>
+
+<h3>Interner Switch</h3>
+<p>Funktioniert wie der externe Switch, aber <b>ohne</b> Bindung an eine physische Karte. Es entsteht ein isoliertes Netz, in dem <b>Host und VMs</b> miteinander reden können – nicht aber die Außenwelt. Klassisches Beispiel: Remotedesktop oder SSH vom Arbeitsplatz zum Testserver, ohne den Server je ans echte Netz zu hängen. Internetzugang ist dennoch möglich, wenn man den Host als <b>NAT-Gateway</b> konfiguriert (siehe Abschnitt 5).</p>
+
+<h3>Privater Switch</h3>
+<p>Der <b>strengste</b> Modus: Nur VMs untereinander sind verbunden. Weder Host noch physisches Netzwerk haben Zugriff. Ideal für sicherheitsrelevante Labore, z. B. Malware-Analyse (befallene VM darf aufs Netz „hinaus" nichts erreichen), Penetration-Trainings oder Testketten aus mehreren VMs (Client → Firewall → Server), die völlig unabhängig vom Rest des Systems arbeiten sollen.</p>
+
+<div class="box warn">
+  <b class="titel">⚠️ Häufiger Denkfehler in der Prüfung</b>
+  „Externer Switch = VLAN" – <b>falsch!</b> Der Typ beschreibt nur die <b>Reichweite</b> (Physisches Netz/Host/VM). VLANs und QoS sind <b>zusätzliche Einstellungen</b>, die man unabhängig vom Typ am vSwitch bzw. vNIC konfigurieren kann.
+</div>
+
+<h2>3. Schritt-für-Schritt: Virtuellen Switch erstellen</h2>
+
+<div class="schritt"><div class="nr">1</div><div class="inhalt">
+<b class="kopf">Hyper-V-Rolle installieren</b>
+Server-Manager → <code>Verwalten → Rollen und Features hinzufügen</code> → <b>Hyper-V</b> (inkl. Verwaltungstools). Per PowerShell:
+<pre>Install-WindowsFeature Hyper-V -IncludeManagementTools -Restart</pre>
+Voraussetzungen: 64-Bit-CPU mit SLAT, virtualisierungsfähiges BIOS (VT-x/AMD-V aktiv).
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div class="inhalt">
+<b class="kopf">Virtuellen Switch anlegen (GUI)</b>
+<b>Hyper-V Manager</b> → rechts <b>„Manager für virtuelle Switches"</b> → Typ wählen (<i>Extern</i>, <i>Intern</i>, <i>Privat</i>) → <b>Switch erstellen</b> → Namen vergeben (z. B. <code>vSwitch-LAN</code>) → bei „Extern" die <b>physische Netzwerkkarte</b> auswählen → OK. Hinweis: Bei externen Switches kommt kurzzeitig eine Netzwerkunterbrechung am Host – im Produktivbetrieb nur zu Wartungszeiten durchführen!
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div class="inhalt">
+<b class="kopf">Virtuellen Switch per PowerShell anlegen</b>
+<pre># Externer Switch
+New-VMSwitch -Name "vSwitch-LAN" `
+  -NetAdapterName "Ethernet" -AllowManagementOS $true
+
+# Interner Switch
+New-VMSwitch -Name "vSwitch-Intern" -SwitchType Internal
+
+# Privater Switch
+New-VMSwitch -Name "vSwitch-Labor" -SwitchType Private</pre>
+<code>-AllowManagementOS $true</code> = Host selbst erhält einen vEthernet-Adapter am Switch.
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div class="inhalt">
+<b class="kopf">VM an den Switch anschließen</b>
+VM auswählen → <b>Einstellungen → Netzwerkadapter</b> → gewünschten vSwitch auswählen. Alternativ:
+<pre>Connect-VMNetworkAdapter -VMName "SRV01" `
+  -SwitchName "vSwitch-LAN"</pre>
+Hinweis: Ein Adapter hängt an genau <b>einem</b> Switch – für redundante Anbindung legt man <b>zwei Adapter</b> an (bzw. nutzt Teaming in der VM).
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div class="inhalt">
+<b class="kopf">Verifikation</b>
+<pre>Get-VMSwitch                 # alle vSwitches + Typ auflisten
+Get-VMNetworkAdapter -VMName "SRV01"   # Anbindung der VM
+Get-NetAdapter               # sieht man vEthernet-Adapter des Hosts</pre>
+Innerhalb der VM dann klassisch prüfen: <code>ipconfig /all</code>, Ping zum Host/Gateway.
+</div></div>
+
+<h2>4. Erweiterte Funktionen (prüfungswichtig)</h2>
+<table>
+  <tr><th>Funktion</th><th>Erklärung</th></tr>
+  <tr><td><b>VLAN (802.1Q)</b></td><td>Virtuelle Netze auf Layer 2; am vSwitch pro Adapter eine VLAN-ID setzen oder per <code>trunk</code> mehrere IDs durchreichen</td></tr>
+  <tr><td><b>MAC-Adress-Spoofing</b></td><td>Standardmäßig deaktiviert; manche Cluster-/Loadbalancing-Szenarien brauchen es explizit</td></tr>
+  <tr><td><b>Router Advertisement Guard</b></td><td>Blockiert ungewollte RA-Nachrichten von VMs (Schutz vor böswilliger Gateway-Announcement)</td></tr>
+  <tr><td><b>DHCP Guard</b></td><td>Verhindert, dass VMs DHCP-Server spielen (Schutz vor Rogue-DHCP im virtuellen Netz!)</td></tr>
+  <tr><td><b>Bandbreitenverwaltung (QoS)</b></td><td>Min./Max.-Bandbreite pro vNIC festlegen, z.&nbsp;B. damit eine Test-VM den Produktivtraffic nicht „drosselt"</td></tr>
+  <tr><td><b>NIC Teaming in VM (SR-IOV)</b></td><td>Bei externen Switches mit SET-Bündelung; SR-IOV gibt VMs direkten Zugriff auf die physische Karte (Maximum-Performance)</td></tr>
+  <tr><td><b>Port Mirroring</b></td><td>Traffic eines vSwitch-Ports kopieren, z. B. für Monitoring-/Analyse-Tools</td></tr>
+</table>
+
+<h2>5. Interner Switch + NAT: Internet für isolierte Netze</h2>
+<p>Ein interner Switch hat standardmäßig <b>keine</b> Internetverbindung. Möchte man ein Labor-Netz mit Internet ausstatten, ohne die VM ans physische Netz zu hängen, konfiguriert man den <b>Host als NAT-Gateway</b>:</p>
+<pre># 1. Interne Switch anlegen
+New-VMSwitch -Name "vSwitch-Labor" -SwitchType Internal
+
+# 2. IP-Adresse auf dem virtuellen Adapter des Hosts setzen
+New-NetIPAddress -IPAddress 192.168.100.1 `
+  -PrefixLength 24 -InterfaceAlias "vEthernet (vSwitch-Labor)"
+
+# 3. NAT-Netz einrichten
+New-NetNat -Name "LaborNAT" -InternalIPInterfaceAddressPrefix 192.168.100.0/24</pre>
+<p>In den VMs am internen Switch trägt man dann als Gateway <code>192.168.100.1</code> und als DNS z. B. <code>192.168.100.1</code> oder einen öffentlichen Resolver ein – fertig ist ein isoliertes, aber internetfähiges Labor. <b>Achtung:</b> Diese NAT-Konfiguration ist <b>nicht Hochverfügbar</b> und hängt am Host – für Produktionsumgebungen ungeeignet.</p>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: Typwahl in drei Fragen</b>
+  1. Braucht die VM das <b>echte Netz</b>? → <b>Extern</b><br>
+  2. Nur <b>Host ↔ VM</b>-Kommunikation? → <b>Intern</b><br>
+  3. Nur <b>VM ↔ VM</b>, komplett dicht? → <b>Privat</b>
+</div>
+
+<h2>6. Troubleshooting – typische Fehler und Lösungen</h2>
+<div class="box warn">
+  <b class="titel">⚠️ Klassiker</b>
+  Nach dem Wechsel auf einen externen Switch „verschwindet" die IP-Konfiguration des Hosts am alten Adapter – das ist <b>normal</b>, der Verkehr läuft jetzt über den vEthernet-Adapter. Nicht doppelt konfigurieren!
+</div>
+<table>
+  <tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr>
+  <tr><td>VM hat keine Netzwerkverbindung</td><td>VM ist am falschen (oder gar keinem) vSwitch angeschlossen</td><td><code>Get-VMNetworkAdapter</code> prüfen, korrekten Switch zuweisen</td></tr>
+  <tr><td>VMs sehen sich nicht</td><td>VMs an unterschiedlichen vSwitches</td><td>Beide an denselben vSwitch hängen</td></tr>
+  <tr><td>Host nach Switch-Wechsel offline</td><td>Physische Karte dem Switch zugewiesen, Management-OS-Adapter nicht angelegt</td><td>Switch bearbeiten und <b>„Verwaltungsbetriebssystem für diesen Switch zulassen"</b> aktivieren</td></tr>
+  <tr><td>Kein Internet trotz interner Switch</td><td>Kein NAT konfiguriert</td><td>NAT nach Anleitung aus Abschnitt 5 einrichten oder auf externen Switch wechseln</td></tr>
+  <tr><td>Private VMs „telefonieren nach draußen"</td><td>Zweiter Adapter in der VM hängt am externen Switch</td><td>Adapter der VM entfernen oder auf intern/privat umstellen</td></tr>
+  <tr><td>DHCP im Labornetz funktioniert nicht</td><td>DHCP-Guard am vNIC aktiv oder kein DHCP-Server im virtuellen Netz</td><td>DHCP-Guard deaktivieren (bewusst!) oder DHCP-Server-VM bereitstellen</td></tr>
+  <tr><td>Kein Teaming mit externem Switch möglich</td><td>LBFO-Team als Grundlage verwendet</td><td>Nur <b>Switch Embedded Teaming (SET)</b> mit Hyper-V-Switches verwenden</td></tr>
+</table>
+
+<h2>7. Best Practices für die virtuelle Netzwerkinfrastruktur</h2>
+<ul>
+  <li><b>Switches sinnvoll benennen</b> (Namenskonvention wie bei den vorherigen Blättern): z. B. <code>vSwitch-LAN</code>, <code>vSwitch-Storage</code>, <code>vSwitch-Labor</code>.</li>
+  <li><b>Management-Traffic trennen</b>: Wann immer möglich, dedizierten externen Switch/pNIC für Hyper-V-Management, Live-Migration und Cluster-Traffic vorsehen – nicht alles über eine Karte laufen lassen.</li>
+  <li><b>Konvergentes Design prüfen</b>: Bei kleinen Systemen reicht ein SET-Bündel; bei größeren Umgebungen Getrennte Netze (LAN/Storage/LiveMigration).</li>
+  <li><b>Prüfungstabu-Standardwert:</b> DHCP- und Router-Advertisement-Guard am Produktiv-vSwitch <b>aktiviert lassen</b>; nur in kontrollierten Laborumgebungen gezielt deaktivieren.</li>
+  <li><b>Laborumgebungen dokumentieren:</b> Welcher Switch, welcher NAT-Bereich, welche VM hängt wo – gerade bei mehreren parallelen Laboren extrem hilfreich.</li>
+  <li><b>Tests nicht am Produktivhost!</b> Erst in Testumgebung/VM, dann produktiv – hier hilft wieder der private Switch als sichere Sandkastenumgebung.</li>
+</ul>
+
+<h2>8. Die wichtigsten Befehle auf einen Blick</h2>
+<pre># Hyper-V-Rolle installieren
+Install-WindowsFeature Hyper-V -IncludeManagementTools -Restart
+
+# Switch anlegen (extern / intern / privat)
+New-VMSwitch -Name "vSwitch-LAN" -NetAdapterName "Ethernet" -AllowManagementOS $true
+New-VMSwitch -Name "vSwitch-Intern" -SwitchType Internal
+New-VMSwitch -Name "vSwitch-Labor"  -SwitchType Private
+
+# Übersicht und Diagnose
+Get-VMSwitch
+Get-VMNetworkAdapter -All
+Get-NetAdapter
+
+# VM an Switch binden
+Connect-VMNetworkAdapter -VMName "SRV01" -SwitchName "vSwitch-LAN"
+
+# VLAN pro vNIC setzen
+Set-VMNetworkAdapterVlan -VMName "SRV01" -Access -VlanId 20
+
+# NAT für internen Switch
+New-NetIPAddress -IPAddress 192.168.100.1 -PrefixLength 24 `
+  -InterfaceAlias "vEthernet (vSwitch-Labor)"
+New-NetNat -Name "LaborNAT" -InternalIPInterfaceAddressPrefix 192.168.100.0/24
+
+# Guards pro VM setzen
+Set-VMNetworkAdapter -VMName "SRV01" -DhcpGuard On -RouterGuard On</pre>
+
+<div class="pagebreak"></div>
+<h2>9. Selbsttest</h2>
+<ol>
+  <li>Nenne die drei Typen des Hyper-V-virtualen Switches und gib für jeden an, wer mit wem kommunizieren kann.</li>
+  <li>Du willst eine Malware-Analyse-VM betreiben, die <b>niemals</b> das reale Netz erreichen darf. Welchen Switch-Typ wählst du und warum?</li>
+  <li>Ein Kollege behauptet: „Externer Switch heißt automatisch, dass VLANs eingerichtet sind." Stimmt das? Begründe.</li>
+  <li>Welchen Typ nutzt man, wenn man vom Host per Remotedesktop auf eine isolierte Test-VM zugreifen will, ohne diese ins physische Netz zu hängen?</li>
+  <li>Wie bekommt man einen internen Switch mit Internetanschluss, ohne einen externen Switch zu nutzen? Nenne die Schritte.</li>
+  <li>Was passiert mit der IP-Konfiguration des Hosts, wenn man einen externen Switch an eine physische Karte bindet?</li>
+  <li>Warum ist es sinnvoll, den DHCP-Guard am vSwitch zu aktivieren? Welche Gefahr besteht, wenn VMs DHCP-Server spielen?</li>
+  <li>Was ist der Unterschied zwischen LBFO-Teaming und Switch Embedded Teaming (SET) in Bezug auf Hyper-V-vSwitches?</li>
+  <li>Du siehst, dass eine VM im privaten Switch-Netz dennoch mit dem Internet kommuniziert. Was prüfst du zuerst?</li>
+  <li>Nenne den PowerShell-Befehl, um einen privaten Switch namens <code>vSwitch-Labor</code> zu erstellen.</li>
+</ol>
+
+<div class="box">
+  <b class="titel">✅ Lösungsskizze (Auswahl)</b>
+  <ol>
+    <li><b>Extern</b> (VM ↔ Netz + Host + VM), <b>Intern</b> (VM ↔ Host + VM, kein physisches Netz), <b>Privat</b> (nur VM ↔ VM).</li>
+    <li><b>Privater Switch</b> – strikt isoliert, weder Host noch physisches Netz haben Zugriff; VM kann nicht „nach draußen telefonieren".</li>
+    <li>Nein. Der Typ beschreibt nur die Reichweite; VLANs sind separate Einstellungen (VLAN-ID pro vNIC bzw. Trunk) und unabhängig vom Typ.</li>
+    <li><b>Interner Switch</b> – Host und VM teilen sich ein virtuelles Netz, das physische Netz bleibt unberührt.</li>
+    <li>Intern erstellen → IP auf dem vEthernet-Adapter des Hosts setzen → <code>New-NetNat</code> anlegen → in der VM Gateway/DNS auf die Host-IP zeigen lassen.</li>
+    <li>Die Karte wird dem Switch zugewiesen; der Host kommuniziert fortan über einen neuen vEthernet-Adapter. Alte IP-Konfiguration am physischen Adapter „verliert" sich sichtbar.</li>
+    <li>DHCP-Guard verhindert, dass VMs als Rogue-DHCP-Server auftreten; sonst könnten kompromittierte/böse VMs falsche IPs, Gateways und DNS-Server verteilen (MITM-Gefahr).</li>
+    <li>LBFO-Teaming ist in Windows Server klassisch, kann aber <b>nicht</b> als Basis für Hyper-v-vSwitches dienen – nur SET (in der Switch-Konfiguration selbst) ist kompatibel.</li>
+    <li>Zuerst die <b>Adapterkonfiguration der VM</b>: Hängt ein zweiter Adapter am externen oder internen Switch? Der private Switch selbst kann prinzipiell nicht nach draußen.</li>
+    <li><code>New-VMSwitch -Name "vSwitch-Labor" -SwitchType Private</code></li>
+  </ol>
+</div>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: Merkwort „EIP"</b>
+  <b>E</b>xtern – <b>I</b>ntern – <b>P</b>rivat, von <b>aussenbreitest</b> zu <b>strengsten Isolation</b>: Extern verbindet mit der Welt, Intern nur mit dem Host, Privat mit gar nichts außer VMs.
+</div>
+
+<footer>
+  Lernblatt „Switch-Typen in Hyper-V" · erstellt für Auszubildende IT-Systemtechnik · Zum PDF-Export: Strg+P → „Als PDF speichern"
+</footer>
+
+</body>
+</html>

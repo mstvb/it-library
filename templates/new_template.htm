@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernblatt Vorlage 2.0</title>
+<link rel="stylesheet" href="accessibility.css">
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--surface-alt:#f8f9fb;--text:#2c3e50;--text-secondary:#5f6b7a;--border:#d7dce3;--primary:#1976d2;--primary-hover:#1565c0;--success:#e8f5e9;--warning:#fff8e1;--danger:#ffebee;--success-border:#2e7d32;--warning-border:#f9a825;--danger-border:#c62828}
+body{margin:0;padding:20px;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+.container{max-width:1200px;margin:auto}
+header,section,.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 2px 6px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.08);margin-bottom:20px}
+.navigation{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}.navigation a{background:var(--primary);color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600}.navigation a:hover{background:var(--primary-hover)}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--border);padding:12px}th{background:var(--surface-alt)}
+.note,.success,.warning{padding:16px;border-radius:12px;margin:16px 0}.note{background:var(--warning);border-left:6px solid var(--warning-border)}.success{background:var(--success);border-left:6px solid var(--success-border)}.warning{background:var(--danger);border-left:6px solid var(--danger-border)}
+.quiz-question{background:var(--surface-alt);border:1px solid var(--border);padding:20px;border-radius:12px}.progress-wrapper{background:var(--surface-alt);height:20px;border-radius:10px}.progress-bar{height:100%;width:65%;background:#2e7d32;border-radius:10px}
+@media(max-width:768px){.navigation{flex-direction:column}}
+</style>
+</head><body><div class="container">
+<header><h1>📚 Lernblatt Vorlage 2.0</h1><p>Überarbeitete barrierefreie Vorlage mit Dark-Mode-Unterstützung.</p></header>
+<nav class="navigation"><a href="#inhalt">Inhalt</a><a href="#quiz">Quiz</a><a href="#fortschritt">Fortschritt</a></nav>
+<section id="inhalt"><h2>Inhalt</h2><div class="note"><strong>Merksatz:</strong> Alle Farben erfolgen über Variablen und unterstützen Farbprofile.</div><table><tr><th>Thema</th><th>Beschreibung</th></tr><tr><td>Barrierefreiheit</td><td>Skalierung, Farbprofile, Tastaturbedienung</td></tr></table></section>
+<section id="quiz"><h2>Quiz</h2><div class="quiz-question"><p>Welcher Vorteil entsteht durch CSS-Variablen?</p><label><input type="radio" name="q"> Einheitliche Themes</label></div></section>
+<section id="fortschritt"><h2>Fortschritt</h2><div class="progress-wrapper"><div class="progress-bar"></div></div></section>
+</div><script src="accessibility.js"></script></body></html>

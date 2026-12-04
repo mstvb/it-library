@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Lernblatt: Domäne mit DNS einrichten</title>
+<style>
+  :root {
+    --primary: #1e5a4a;
+    --accent: #2e8b6d;
+    --light: #eef6f2;
+    --border: #cfe3da;
+    --text: #22302b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 50px;
+    background: #fff;
+    font-size: 14.5px;
+  }
+  header {
+    border-bottom: 4px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+  }
+  h1 { color: var(--primary); font-size: 27px; margin-bottom: 4px; }
+  header .meta { color: #666; font-size: 12.5px; }
+  h2 {
+    color: var(--primary);
+    font-size: 19px;
+    margin: 26px 0 10px 0;
+    padding: 6px 12px;
+    background: var(--light);
+    border-left: 5px solid var(--accent);
+    page-break-after: avoid;
+  }
+  h3 { color: var(--primary); font-size: 15px; margin: 16px 0 6px; page-break-after: avoid; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 6px 0 10px 22px; }
+  li { margin-bottom: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 13px;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 13px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--light); }
+  .box {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  .box b.titel { color: var(--primary); display: block; margin-bottom: 4px; }
+  .merk {
+    background: #fdf6e3;
+    border-left: 5px solid #d4a017;
+  }
+  .warn {
+    background: #fdeeee;
+    border-left: 5px solid #c0392b;
+  }
+  .schritt {
+    display: flex;
+    align-items: flex-start;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .schritt .nr {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    margin-top: 2px;
+  }
+  .schritt .inhalt { flex: 1; }
+  .schritt b.kopf { color: var(--primary); font-size: 15px; display: block; margin-bottom: 3px; }
+  code, .cmd {
+    font-family: Consolas, "Courier New", monospace;
+    background: #e9f2ee;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  pre {
+    background: #22302b;
+    color: #d8efe4;
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    page-break-inside: avoid;
+  }
+  footer {
+    margin-top: 34px;
+    padding-top: 10px;
+    border-top: 2px solid var(--border);
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+  }
+  @media print {
+    body { padding: 15mm 18mm; font-size: 12px; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; }
+    .pagebreak { page-break-before: always; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lernblatt: Domäne mit DNS einrichten</h1>
+  <div class="meta">IT-Systemtechnik · Fachinformatiker/-in Systemintegration · Windows Server / Active Directory Domain Services · Stand: Dezember 2026</div>
+</header>
+
+<div class="box">
+  <b class="titel">🎯 Lernziele</b>
+  Nach diesem Lernblatt kannst du: (1) einen Windows Server als Domain Controller installieren, (2) die Rolle AD DS samt DNS richtig konfigurieren, (3)Clients in die Domäne aufnehmen und (4) typische Fehler selbstständig diagnostizieren.
+</div>
+
+<h2>1. Warum gehören Domäne und DNS untrennbar zusammen?</h2>
+<p>Active Directory benötigt für seinen Betrieb zwingend DNS. Der Grund: Clients und Server finden einander nicht über Broadcast, sondern indem sie gezielt im DNS nach <b>SRV-Einträgen</b> suchen, mit denen der Domain Controller seine Dienste (Kerberos, LDAP) bekannt gibt. <b>Kein funktionierendes DNS = keine funktionierende Domäne.</b></p>
+
+<div class="box merk">
+  <b class="titel">📌 Merksatz für die Prüfung</b>
+  „AD ruht auf DNS": Clients suchen zuerst die Domäne (<code>_ldap._tcp.dc._msdcs.&lt;Domäne&gt;</code>) und finden so den DC. Ohne diese Einträge schlägt jede Domänenanmeldung fehl.
+</div>
+
+<h2>2. Planung vor der Umsetzung</h2>
+<table>
+  <tr><th>Thema</th><th>Entscheidung</th><th>Empfehlung / Hinweis</th></tr>
+  <tr><td>Domänenname</td><td>z. B. <code>azureuntern.local</code> oder <code>ad.firma.de</code></td><td>Entweder eine echte, verwendete externe Zone abspalten oder eine interne Domain erstellen. <b>Nicht</b> einfach <code>.local</code> für alles</td></tr>
+  <tr><td>IP-Adressen</td><td>Fester Adressbereich, z. B. <code>192.168.10.0/24</code></td><td>DC braucht zwingend eine <b>statische IP-Adresse</b> (nie DHCP!)</td></tr>
+  <tr><td>DNS-Server</td><td>Der DC selbst</td><td>Netzkarte des DC: DNS = eigene IP (127.0.0.1 alternativ)</td></tr>
+  <tr><td>Servernamen</td><td>Klar benennen, z. B. <code>DC01</code>, <code>SRV-DC01</code></td><td>Später schwer änderbar – planen!</td></tr>
+  <tr><td>Administrator-Passwort</td><td>Komplex (DSRMs später separat!)</td><td>DSRM = Directory Services Restore Mode, Notfall-Modus</td></tr>
+</table>
+
+<h2>3. Schritt-für-Schritt: Domäne einrichten</h2>
+
+<div class="schritt"><div class="nr">1</div><div class="inhalt">
+<b class="kopf">Server grundkonfigurieren (Vorbereitung)</b>
+Windows Server installieren, statische IP setzen, Computer umbenennen zu z. B. <code>DC01</code>, neustarten.<br>
+<code>Einstellungen → Netzwerk → Adapter → IPv4</code>: IP: <code>192.168.10.10</code> · Subnetzmaske: <code>255.255.255.0</code> · Gateway: <code>192.168.10.1</code> · <b>Bevorzugter DNS: 192.168.10.10</b> (= sich selbst!)
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div class="inhalt">
+<b class="kopf">Rolle „Active Directory-Domänendienste" installieren</b>
+Den <b>Server-Manager</b> öffnen → <code>Verwalten → Rollen und Features hinzufügen</code> → Assistent durchklicken bis „Serverrollen" → <b>Active Directory-Domänendienste (AD DS)</b> anhaken → Warnhinweis mit <i>Features hinzufügen</i> bestätigen → Installation abschließen.<br>
+<code>Hinweis:</code> Damit ist der Server <b>noch kein Domain Controller</b> – es ist nur die Software installiert!
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div class="inhalt">
+<b class="kopf">Server zum Domain Controller heraufstufen (Beförderung)</b>
+Im Server-Manager erscheint oben rechts ein gelbes Warnsymbol mit <b>„Server als Domänencontroller heraufstufen"</b>. Alternativ über PowerShell:
+<pre>Add-WindowsFeature AD-Domain-Services
+Install-ADDSForest -DomainName "ad.firma.de" `
+  -DomainNetbiosName FIRMA -InstallDns:$true</pre>
+Im Assistenten: <b>„Neue Gesamtstruktur hinzufügen"</b> (bei erster Domäne) → Root-Domänenname eingeben (z.&nbsp;B. <code>ad.firma.de</code>) → <b>„DNS-Server" als Domänenfunktionsebene</b> wählen (nach ältesten Client-Betriebssystem richten).
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div class="inhalt">
+<b class="kopf">DNS-Optionen prüfen</b>
+Assistent fragt meist: <b>„DNS-Server" anhaken lassen</b> – er wird automatisch mitinstalliert und die Zone der neuen Domäne (<i>forward lookup zone</i>) erstellt.<br>
+Häkchen bei <b>„Globaler Katalog"</b> aktiviert lassen (Standard) und ggf. „Schreibbare Domänencontroller" bzw. „Read-only" lassen, wie geplant.
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div class="inhalt">
+<b class="kopf">DSRM-Administrator-Passwort festlegen</b>
+Kennwort für den <b>Directory Services Restore Mode</b> (Notfallmodus, wenn die AD-Datenbank offline repariert werden muss) festlegen und gut dokumentieren/sichern – <b>unterscheidet sich vom normalen Admin-Passwort!</b>
+</div></div>
+
+<div class="schritt"><div class="nr">6</div><div class="inhalt">
+<b class="kopf">Prüfungsvorschau ansehen → Installation</b>
+Assistent zeigt eine Zusammenfassung (falls Fehler, meist DNS- oder Namensauflösungsthemen!). Installieren lassen, am Ende macht der Server automatisch einen <b>Neustart</b> und ist danach Domain Controller.
+</div></div>
+
+<div class="schritt"><div class="nr">7</div><div class="inhalt">
+<b class="kopf">Erfolg kontrollieren</b>
+Nach Reboot: Im Server-Manager <b>„AD DS"</b> und <b>„DNS"</b> sichtbar · Administrative Tools zeigen <b>„Active Directory-Benutzer und -Computer"</b> · DC zeigt nun Standard-OUs: <code>Domain Controllers</code>, <code>Users</code>, <code>Computers</code> u. a.<br>
+Kommandozeilen-Check:
+<pre>dcdiag /v                    # Gesundheitsprüfung des DC
+nslookup                     # DNS-Antwort testen
+  > set type=SRV             # nach SRV-Einträgen fragen
+  > _ldap._tcp.dc._msdcs.ad.firma.de
+netlogon-Ereignis 2080      # im Event Viewer prüfen</pre>
+</div></div>
+
+<h2>4. DNS-Zonen und Einträge verstehen</h2>
+<table>
+  <tr><th>Eintrag/Zonentyp</th><th>Aufgabe</th></tr>
+  <tr><td><b>Forward-Lookupzone</b></td><td>Löst Namen → IP auf (Standard, wird bei DC-Installation automatisch erstellt)</td></tr>
+  <tr><td><b>Reverse-Lookupzone</b></td><td>Löst IP → Namen auf; optional, nützlich für Diagnose und einige Dienste</td></tr>
+  <tr><td><b>A-/AAAA-Record</b></td><td>Host-Eintrag (Name → IPv4/IPv6), z. B. <code>dc01.ad.firma.de → 192.168.10.10</code></td></tr>
+  <tr><td><b>SRV-Record</b></td><td>Zeigt an, <b>welcher Dienst</b> unter welchem Namen/Port verfügbar ist – Herzstück für die Domänenfindung!</td></tr>
+  <tr><td><b>PTR-Record</b></td><td>Gegenstück zum A-Eintrag (IP → Name) in der Reverse-Zone</td></tr>
+  <tr><td><b>CNAME-Record</b></td><td>Alias: zeigt auf einen anderen Namen, z. B. <code>www</code> → <code>server1</code></td></tr>
+  <tr><td><b>NS-Record</b></td><td>Verweist auf die zuständigen Nameserver einer Zone</td></tr>
+</table>
+
+<div class="box merk">
+  <b class="titel">📌 So erkennt der Client den DC – Technisch betrachtet</b>
+  Client fragt DNS nach: <code>_ldap._tcp.dc._msdcs.ad.firma.de</code> · Antwort enthält den Namen des DC (z.&nbsp;B. <code>dc01.ad.firma.de</code>) und dessen Port · Client kontaktiert den DC über Kerberos/LDAP und kann sich der Domäne anschließen.
+</div>
+
+<h2>5. Client in die Domäne aufnehmen (Domain Join)</h2>
+<div class="schritt"><div class="nr">1</div><div class="inhalt">
+<b class="kopf">Netzwerkeinstellungen des Clients</b>
+Client muss den <b>DC als DNS-Server</b> eingetragen haben – entweder statisch (IP fix, bevorzugter DNS = <code>192.168.10.10</code>) oder automatisch per <b>DHCP</b>, das den DC als DNS-Server verteilt. Vorher schnell testen: <code>nslookup ad.firma.de</code> muss den DC auflösen!
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div class="inhalt">
+<b class="kopf">Domänenbeitritt starten</b>
+<code>Systemeinstellungen → System → Info/Erweiterte Systemeinstungen → Computername → Ändern</code> → Option <b>„Mitglied von: Domäne"</b> auswählen → Domänenname eingeben (z.&nbsp;B. <code>ad.firma.de</code>).
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div class="inhalt">
+<b class="kopf">Authentifizieren und Neustart</b>
+Windows fragt nach <b>Credentials</b>, die das Recht haben, Computer in die Domäne zu nehmen (Standard: Administrator der Domäne, oder über <b>Delegation</b> eingeschränkt vergebene Rechte). Nach OK: Begrüßungsmeldung „Willkommen in der Domäne xyz" → <b>Neustart</b> → Ab jetzt Domänenanmeldung mit <code>FIRMA\Benutzername</code> bzw. <code>benutzer@ad.firma.de</code>.
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div class="inhalt">
+<b class="kopf">Nachbereitung im AD</b>
+Computerobjekt erscheint standardmäßig in der OU <code>Computers</code> – am besten in eine eigene OU (z.&nbsp;B. <code>Clients</code>) verschieben, damit GPOs sauber greifen können. Verschieben geht per Drag &amp; Drop in „AD-Benutzer und -Computer" oder PowerShell:
+<pre>Get-ADComputer CLIENT01 | Move-ADObject `
+  -TargetPath "OU=Clients,DC=ad,DC=firma,DC=de"</pre>
+</div></div>
+
+<h2>6. Troubleshooting – typische Fehler und Lösungen</h2>
+<div class="box warn">
+  <b class="titel">⚠️ Häufigste Fehlerursache Nummer 1: DNS</b>
+  Wenn der Domain Join fehlschlägt, liegt es fast immer am DNS – nicht an Active Directory selbst. Immer zuerst mit <code>nslookup</code> und <code>dcdiag</code> prüfen!
+</div>
+<table>
+  <tr><th>Symptom</th><th>Mögliche Ursache</th><th>Lösung</th></tr>
+  <tr><td>Domäne beim Join „nicht gefunden"</td><td>Client-DNS-Server zeigt nicht auf den DC</td><td>Netzwerkeinstellung prüfen (bevorzugter DNS = DC-IP)</td></tr>
+  <tr><td>DC startet Replication/Yellow Ausrufezeichen</td><td>DNS-Einträge unvollständig oder falsche Adapter-Bindung</td><td>SRV-Einträge manuell per <code>nltest /dsregdns</code> neu registrieren; DNS-Adapter-Reihenfolge prüfen</td></tr>
+  <tr><td>Anmeldung an Domäne schlägt fehl</td><td>Zeitverschiebung > 5 Minuten (Kerberos ist zeitempfindlich!)</td><td>Zeitsynchronisation (NTP) einrichten; Quelle ist meist der PDC-Emulator</td></tr>
+  <tr><td>SRV-Einträge fehlen im DNS</td><td>Netlogon-Dienst hat sie nicht registriert</td><td>Dienst neu starten oder <code>ipconfig /registerdns</code> + <code>nltest /dsregdns</code></td></tr>
+  <tr><td>Langsame Anmeldung / GP-Fehler</td><td>Client nutzt falschen/zusätzlichen externen DNS</td><td>Externe DNS-Server über Forwarder am DC konfigurieren, nicht am Client</td></tr>
+  <tr><td>Namen lösen nicht auf, obwohl IPs stimmen</td><td>Fehlende/typofehlerhafte Zone oder Records</td><td>Forward-Lookupzone auf Korrektheit prüfen; dynamische Updates zulassen</td></tr>
+</table>
+
+<h2>7. Best Practices für die Domänen-Infrastruktur</h2>
+<ul>
+  <li><b>Mindestens zwei DCs</b> pro Domäne (Redundanz); der zweite wird über „Domänencontroller zu bestehender Domäne hinzufügen" heraufgestuft.</li>
+  <li><b>Externen DNS nicht am Client</b> eintragen (z. B. 8.8.8.8), sondern am DC als <b>Forwarder</b> – nur so bleiben interne Auflösung und Domänenfunktionen stabil.</li>
+  <li><b>DSRM-Kennwort sicher dokumentieren</b> (Passwort-Manager/Tresor) – sonst drohen im Notfall Probleme.</li>
+  <li><b>Zeitsynchronisation</b> früh einrichten (Kerberos-Toleranz ±5 Minuten).</li>
+  <li><b>Naming Convention</b> definieren (Servers/Client/Clients-OU), bevor viele Objekte entstehen.</li>
+  <li><b>Tests nicht am Produktivsystem!</b> Erst in Testumgebung (virtuelle Maschine), dann produktiv.</li>
+</ul>
+
+<h2>8. Die wichtigsten Befehle auf einen Blick</h2>
+<pre># Rolle installieren (PoSh)
+Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+
+# Neue Gesamtstruktur / Domäne erstellen
+Install-ADDSForest -DomainName "ad.firma.de" -InstallDns
+
+# DC-Gesundheit prüfen
+dcdiag /q               # still mode, nur Fehler
+
+# DNS-Registrierung des DC erneuern
+ipconfig /registerdns
+nltest /dsregdns        # zusätzlich SRV-Einträge
+
+# SRV-Record gezielt abfragen
+nslookup -type=SRV _ldap._tcp.dc._msdcs.ad.firma.de
+
+# Client-Domain-Join per PowerShell
+Add-Computer -DomainName "ad.firma.de" -Restart
+
+# GPO sofort anwenden / Resultat anzeigen
+gpupdate /force
+gpresult /r</pre>
+
+<div class="pagebreak"></div>
+<h2>9. Selbsttest</h2>
+<ol>
+  <li>Warum braucht Active Domain DNS zwingend?</li>
+  <li>Wie heißen die DNS-Einträge, über die Clients den Domänen-Controller finden, und wie lauten ihre Namen (Format)?</li>
+  <li>Warum darf ein Domain Controller niemals seine IP-Adresse per DHCP beziehen?</li>
+  <li>Worin unterscheiden sich Forward-Lookupzone und Reverse-Lookupzone?</li>
+  <li>Was ist der DSRM und warum sollte man dieses Kennwort besonders sichern?</li>
+  <li>Nenne drei typische Ursachen, wenn ein Client beim Domain Join die Meldung „Domäne nicht gefunden" erhält.</li>
+  <li>Warum kann eine Zeitverschiebung von 10 Minuten zur Ablehnung einer Kerberos-Anmeldung führen?</li>
+  <li>Wo landet das Computerobjekt eines Clients standardmäßig nach dem Domänenbeitritt und warum sollte man es verschieben?</li>
+  <li>Was macht ein Forwarder im DNS und weshalb konfiguriert man ihn am DC statt am Client?</li>
+  <li>Nenne den PowerShell-Befehl, um eine neue Domäne mit DNS in einem Schritt zu erstellen.</li>
+</ol>
+
+<div class="box">
+  <b class="titel">✅ Lösungsskizze (Auswahl)</b>
+  <ol>
+    <li>Clients/Server finden den DC nicht per Broadcast, sondern über DNS-SRV-Einträge; ohne funktionierende Namensauflösung scheitert jede Domänenanmeldung.</li>
+    <li>SRV-Einträge, z. B. <code>_ldap._tcp.dc._msdcs.&lt;Domäne&gt;</code> – sie enthalten Dienst, Protokoll, Host und Port.</li>
+    <li>Der DC ist selbst DNS-Server: Eine wechselnde IP würde jede Namensauflösung, SRV-Registrierung und den Domain Join von Clients brechen.</li>
+    <li>Forward = Name → IP (Standard), Reverse = IP → Name (PTR, für Diagnose/viele Dienste optional).</li>
+    <li>DSRM = abgesicherter Wiederherstellungsmodus für die AD-Datenbank; ohne Dokumentation ist eine Notfall-Wiederherstellung stark erschwert.</li>
+    <li>(a) Client-DNS zeigt nicht auf den DC, (b) SRV-Einträge fehlen/Migrationsfehler im DNS, (c) Tippfehler im Domänennamen.</li>
+    <li>Kerberos-Tickets tragen Zeitstempel und begrenzte Gültigkeit; > 5 Minuten Abweichung macht Tickets ungültig (Anti-Replay-Schutz).</li>
+    <li>In der OU <code>Computers</code>; Verschieben, damit dedizierte OUs saubere GPO-Zuordnung erlauben.</li>
+    <li>Ein Forwarder leitet unbekannte (externe) Anfragen an z. B. den DNS des Providers/8.8.8.8 weiter; am DC, damit nur der DC zwischen intern und extern vermittelt.</li>
+    <li><code>Install-ADDSForest -DomainName "ad.firma.de" -InstallDns</code></li>
+  </ol>
+</div>
+
+<div class="box merk">
+  <b class="titel">📌 Merkhilfe: Reihenfolge der Einrichtung</b>
+  <b>S</b>tatische IP setzen → <b>A</b>D-DS-Rolle installieren → <b>U</b>nternehmen (Beförderung zum DC) mit DNS-Optionen → <b>N</b>eustart &amp; Diagnose → <b>E</b>ventuell Zweiten DC ergänzen — kurz: <b>„S
+AUNE"</b> oder als Satz: <i>„Stell Auf, Unternimm Neues, Evaluiere."</i>
+</div>
+
+<footer>
+  Lernblatt „Domäne mit DNS einrichten" · erstellt für Auszubildende IT-Systemtechnik · Zum PDF-Export: Strg+P → „Als PDF speichern"
+</footer>
+
+</body>
+</html>
